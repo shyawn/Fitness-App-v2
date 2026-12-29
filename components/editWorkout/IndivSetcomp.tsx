@@ -38,6 +38,8 @@ const IndivSetComp = ({
   // dropping keyboard focus mid-edit. Committing on blur avoids that.
   const [repsText, setRepsText] = useState(set.reps);
   const [weightText, setWeightText] = useState(set.weight);
+  // Set when a tick is refused, to show which box still needs a number.
+  const [showMissing, setShowMissing] = useState(false);
 
   const commit = (field: "reps" | "weight", text: string) => {
     setWorkout((prev) => ({
@@ -57,18 +59,23 @@ const IndivSetComp = ({
   };
 
   const handleDone = () => {
-    // Commit any pending edits so "done" reflects exactly what's shown.
-    commit("reps", repsText);
-    commit("weight", weightText);
-
-    if (!isEmptyWorkoutInput(repsText) && !isEmptyWorkoutInput(weightText)) {
-      setWorkout((prev) => ({
-        ...prev,
-        sets: prev.sets.map((item) =>
-          item.id === set.id ? { ...item, done: !item.done } : item,
-        ),
-      }));
+    if (isEmptyWorkoutInput(repsText) || isEmptyWorkoutInput(weightText)) {
+      // Nothing is saved here: an update would redraw the row and lose this.
+      setShowMissing(true);
+      return;
     }
+    setShowMissing(false);
+
+    // One update for all three fields: separate updates would each start from
+    // the same old sets, so the last one would undo the others.
+    setWorkout((prev) => ({
+      ...prev,
+      sets: prev.sets.map((item) =>
+        item.id === set.id
+          ? { ...item, reps: repsText, weight: weightText, done: !item.done }
+          : item,
+      ),
+    }));
   };
 
   return (
@@ -85,7 +92,10 @@ const IndivSetComp = ({
         <View style={{ width: nested ? "31%" : "33%" }}>
           <Text style={[Typography.smallBody, styles.subheader]}>Reps</Text>
           <TextInput
-            style={styles.inputContainer}
+            style={[
+              styles.inputContainer,
+              showMissing && isEmptyWorkoutInput(repsText) && styles.missing,
+            ]}
             placeholder="0"
             placeholderTextColor="#999"
             value={repsText}
@@ -100,7 +110,10 @@ const IndivSetComp = ({
             Weight (kg)
           </Text>
           <TextInput
-            style={styles.inputContainer}
+            style={[
+              styles.inputContainer,
+              showMissing && isEmptyWorkoutInput(weightText) && styles.missing,
+            ]}
             placeholder="0"
             placeholderTextColor="#999"
             value={weightText}
@@ -167,6 +180,9 @@ const styles = StyleSheet.create({
     backgroundColor: "white",
     paddingVertical: 6,
     borderRadius: 8,
+  },
+  missing: {
+    borderColor: "red",
   },
 });
 
