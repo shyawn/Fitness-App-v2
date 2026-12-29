@@ -1,0 +1,318 @@
+{
+  "app": "fitness-app-v2",
+  "type": "plan",
+  "version": 1,
+  "name": "Full body, 29 Dec 2026",
+  "days": [
+    {
+      "day": "Monday",
+      "exercises": [
+        {
+          "name": "Barbell Squat",
+          "sets": 3,
+          "reps": "5-8",
+          "weight": 20,
+          "nextReps": "8/7/6",
+          "restSeconds": 180,
+          "muscleGroup": "Legs",
+          "notes": "Stop with 2 good reps left.",
+          "swap": {
+            "name": "Leg Press",
+            "weight": null
+          }
+        },
+        {
+          "name": "Wide-Grip Lat Pulldown",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 55,
+          "nextReps": "12/10/8",
+          "restSeconds": 120,
+          "muscleGroup": "Back",
+          "notes": "Stop with 1-2 good reps left.",
+          "swap": {
+            "name": "Straight-Arm Pulldown",
+            "weight": 11.25,
+            "goal": "12/12/12 at 11.25 kg"
+          }
+        },
+        {
+          "name": "Incline DB Press",
+          "sets": 3,
+          "reps": "6-10",
+          "weight": 14,
+          "nextReps": "8/7/6",
+          "restSeconds": 180,
+          "muscleGroup": "Chest",
+          "notes": "Stop with 2 good reps left.",
+          "swap": {
+            "name": "Chest Press Machine",
+            "weight": null
+          }
+        },
+        {
+          "name": "Incline DB Lateral Raise",
+          "sets": 3,
+          "reps": "8-15",
+          "weight": 4,
+          "nextReps": "12/11/10",
+          "restSeconds": 90,
+          "muscleGroup": "Shoulders",
+          "notes": "Stop with 1-2 good reps left.",
+          "swap": {
+            "name": "Cable Lateral Raise",
+            "weight": null
+          }
+        },
+        {
+          "name": "Single-Arm Cable Row",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 21.25,
+          "nextReps": "12/11/9",
+          "restSeconds": 90,
+          "superset": "A",
+          "muscleGroup": "Back",
+          "notes": "Stop with 1-2 good reps left.",
+          "swap": {
+            "name": "Cable V Row",
+            "weight": 35,
+            "goal": "12/12/10 at 35 kg"
+          }
+        },
+        {
+          "name": "Tricep Pushdown",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 11.25,
+          "nextReps": "12/10/8",
+          "restSeconds": 90,
+          "superset": "A",
+          "muscleGroup": "Arms",
+          "notes": "Stop with 1 good rep left.",
+          "swap": {
+            "name": "Overhead Cable Extension",
+            "weight": null
+          }
+        },
+        {
+          "name": "Cable Crunch",
+          "sets": 3,
+          "reps": "10-15",
+          "weight": null,
+          "goal": "find a weight that leaves 2 good reps",
+          "restSeconds": 90,
+          "muscleGroup": "Core",
+          "notes": "Stop with 1 good rep left.",
+          "swap": {
+            "name": "Ab Machine",
+            "weight": null
+          }
+        }
+      ]
+    },
+    {
+      "day": "Thursday",
+      "exercises": [
+        {
+          "name": "Barbell Romanian Deadlift",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": null,
+          "goal": "next heavier fixed bar than 25 kg, 8+ each set",
+          "restSeconds": 180,
+          "muscleGroup": "Legs",
+          "notes": "Stop with 2 good reps left.",
+          "swap": {
+            "name": "DB Romanian Deadlift",
+            "weight": null
+          }
+        },
+        {
+          "name": "Leg Press",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": null,
+          "goal": "find a weight that leaves 2 good reps",
+          "restSeconds": 120,
+          "muscleGroup": "Legs",
+          "notes": "Stop with 2 good reps left.",
+          "swap": {
+            "name": "Split Squat",
+            "weight": null
+          }
+        },
+        {
+          "name": "Flat DB Press",
+          "sets": 3,
+          "reps": "6-10",
+          "weight": 18,
+          "nextReps": "9/8/7",
+          "restSeconds": 120,
+          "superset": "A",
+          "muscleGroup": "Chest",
+          "notes": "Stop with 2 good reps left.",
+          "swap": {
+            "name": "Chest Press Machine",
+            "weight": null
+          }
+        },
+        {
+          "name": "Chest-Supported Row",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 10,
+          "nextReps": "12/9/9",
+          "restSeconds": 120,
+          "superset": "A",
+          "muscleGroup": "Back",
+          "notes": "Stop with 1-2 good reps left.",
+          "swap": {
+            "name": "Cable V Row",
+            "weight": 35,
+            "goal": "12/12/10 at 35 kg"
+          }
+        },
+        {
+          "name": "Cable Lateral Raise",
+          "sets": 3,
+          "reps": "8-15",
+          "weight": 3.75,
+          "nextReps": "11/9/9",
+          "restSeconds": 90,
+          "superset": "B",
+          "muscleGroup": "Shoulders",
+          "notes": "Stop with 1-2 good reps left.",
+          "swap": {
+            "name": "DB Lateral Raise",
+            "weight": null
+          }
+        },
+        {
+          "name": "Reverse Pec-Deck Fly",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 20,
+          "nextReps": "12/10/9",
+          "restSeconds": 90,
+          "superset": "B",
+          "muscleGroup": "Shoulders",
+          "notes": "Stop with 1 good rep left.",
+          "swap": {
+            "name": "Face Pull",
+            "weight": 8.75,
+            "goal": "12/10/8 at 8.75 kg"
+          }
+        }
+      ]
+    },
+    {
+      "day": "Saturday",
+      "exercises": [
+        {
+          "name": "Leg Extension",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": null,
+          "goal": "one step up from 40.5 kg, 8+ each set",
+          "restSeconds": 90,
+          "superset": "A",
+          "muscleGroup": "Legs",
+          "notes": "Stop with 1 good rep left.",
+          "swap": {
+            "name": "Leg Press",
+            "weight": null
+          }
+        },
+        {
+          "name": "Leg Curl",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": null,
+          "goal": "find a weight that leaves 2 good reps",
+          "restSeconds": 90,
+          "superset": "A",
+          "muscleGroup": "Legs",
+          "notes": "Stop with 1 good rep left.",
+          "swap": {
+            "name": "DB Romanian Deadlift",
+            "weight": null
+          }
+        },
+        {
+          "name": "Underhand/Neutral Lat Pulldown",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 50,
+          "nextReps": "12/11/10",
+          "restSeconds": 120,
+          "muscleGroup": "Back",
+          "notes": "Stop with 1-2 good reps left.",
+          "swap": {
+            "name": "Cable V Row",
+            "weight": 35,
+            "goal": "12/12/10 at 35 kg"
+          }
+        },
+        {
+          "name": "DB Shoulder Press",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 12,
+          "nextReps": "12/12/10",
+          "restSeconds": 180,
+          "muscleGroup": "Shoulders",
+          "notes": "Stop with 2-3 good reps left.",
+          "swap": {
+            "name": "Shoulder Press Machine",
+            "weight": null
+          }
+        },
+        {
+          "name": "Chest Fly Machine",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 37.5,
+          "nextReps": "12/10/8",
+          "restSeconds": 90,
+          "superset": "B",
+          "muscleGroup": "Chest",
+          "notes": "Stop with 2 good reps left.",
+          "swap": {
+            "name": "Cable Fly",
+            "weight": null
+          }
+        },
+        {
+          "name": "Bicep Curl",
+          "sets": 3,
+          "reps": "8-12",
+          "weight": 8,
+          "nextReps": "12/10/8",
+          "restSeconds": 90,
+          "superset": "B",
+          "muscleGroup": "Arms",
+          "notes": "Stop with 1 good rep left.",
+          "swap": {
+            "name": "Cable Curl",
+            "weight": null
+          }
+        },
+        {
+          "name": "Cable Crunch",
+          "sets": 3,
+          "reps": "10-15",
+          "weight": null,
+          "goal": "find a weight that leaves 2 good reps",
+          "restSeconds": 90,
+          "muscleGroup": "Core",
+          "notes": "Stop with 1 good rep left.",
+          "swap": {
+            "name": "Ab Machine",
+            "weight": null
+          }
+        }
+      ]
+    }
+  ]
+}

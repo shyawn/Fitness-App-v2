@@ -6,6 +6,7 @@ import React, {
   useCallback,
 } from "react";
 import { StyleSheet } from "react-native";
+import { useColors } from "@/constants/theme";
 import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetView,
@@ -24,6 +25,7 @@ const BottomSheetContext = createContext<BottomSheetContextType | undefined>(
 export const BottomSheetProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const colors = useColors();
   const bottomSheetRef = useRef<BottomSheet>(null);
   const [content, setContent] = useState<React.ReactNode>(null);
   const [contentPanning, setContentPanning] = useState(true);
@@ -66,6 +68,8 @@ export const BottomSheetProvider: React.FC<{ children: React.ReactNode }> = ({
             pressBehavior="close"
           />
         )}
+        backgroundStyle={{ backgroundColor: colors.card }}
+        handleIndicatorStyle={{ backgroundColor: colors.faint }}
         style={styles.bottomSheetContainer}
       >
         <BottomSheetView style={styles.sheetContainer}>

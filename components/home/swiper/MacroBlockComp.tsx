@@ -1,8 +1,10 @@
+import { themed, useColors } from "@/constants/theme";
 import { Typography } from "@/constants/typography";
-import { calcMacrosFulfilled, calcMacrosLeft } from "@/utils";
+import { goalLeft, goalPercent } from "@/utils/daily";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useEffect, useRef } from "react";
-import { View, Text, StyleSheet, Animated } from "react-native";
+import { View, Animated } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { AnimatedCircularProgress } from "react-native-circular-progress";
 
 interface MacroBlockCompProps {
@@ -18,6 +20,8 @@ const MacroBlockComp = ({
   goal,
   showMacroFraction,
 }: MacroBlockCompProps) => {
+  const colors = useColors();
+  const styles = useStyles();
   const macroIcon =
     macroType.toLowerCase() === "protein"
       ? "fish-sharp"
@@ -27,10 +31,12 @@ const MacroBlockComp = ({
 
   const macroColor =
     macroType.toLowerCase() === "protein"
-      ? "#d96666"
+      ? colors.protein
       : macroType.toLowerCase() === "carbs"
-      ? "#db9d48"
-      : "#6796d6";
+      ? colors.carbs
+      : colors.fats;
+
+  const left = goalLeft(goal, tracked);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -46,8 +52,8 @@ const MacroBlockComp = ({
   return (
     <View style={styles.macroContainer}>
       <Animated.View style={{ opacity: fadeAnim }}>
-        <Text className="font-semibold text-neutral-700 mb-[1px]">
-          {showMacroFraction ? `${tracked} ` : calcMacrosLeft(goal, tracked)}
+        <Text className="font-semibold text-ink mb-[1px]">
+          {showMacroFraction ? `${tracked} ` : left.amount}
           {!showMacroFraction && "g"}
 
           {showMacroFraction && (
@@ -58,23 +64,25 @@ const MacroBlockComp = ({
         </Text>
       </Animated.View>
 
-      <Text className="text-[12px] text-neutral-700 mb-5">
+      <Text className="text-[12px] text-ink mb-5">
         {macroType}{" "}
         <Text className="font-medium">
-          {showMacroFraction ? "eaten" : "left"}
+          {showMacroFraction ? "eaten" : left.label}
         </Text>
       </Text>
 
       <AnimatedCircularProgress
         size={50}
         width={4}
-        fill={calcMacrosFulfilled(goal, tracked)}
+        fill={goalPercent(goal, tracked)}
         tintColor={macroColor}
         onAnimationComplete={() => {}}
-        backgroundColor="#e3e3e3"
+        backgroundColor={`${macroColor}38`}
       >
         {() => (
-          <View style={[styles.iconContainer]}>
+          <View
+            style={[styles.iconContainer, { backgroundColor: `${macroColor}24` }]}
+          >
             <Ionicons name={macroIcon} color={macroColor} size={14} />
           </View>
         )}
@@ -83,23 +91,22 @@ const MacroBlockComp = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   macroContainer: {
     width: "32%",
-    backgroundColor: "white",
+    backgroundColor: c.card,
     padding: 20,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#e6e6e6",
+    borderColor: c.line,
   },
   iconContainer: {
     padding: 6,
     borderRadius: 20,
-    backgroundColor: "#f7f2f2",
   },
   weightFraction: {
-    color: "#999",
+    color: c.muted,
   },
-});
+}));
 
 export default MacroBlockComp;

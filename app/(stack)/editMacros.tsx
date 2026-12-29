@@ -1,12 +1,12 @@
 import {
   View,
-  Text,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BackIcon from "@/components/common/BackIcon";

@@ -1,3 +1,6 @@
+import type { ComponentProps } from "react";
+import type Ionicons from "@react-native-vector-icons/ionicons";
+import type { Href } from "expo-router";
 import { ExerciseType, BodyPartExercise, GenderType } from "@/types";
 
 export const sliderImages = [
@@ -18,25 +21,63 @@ export const week = [
   "Sunday",
 ];
 
-export const profileSettings = [
-  {
-    id: 1,
-    collection: [
-      { title: "Personal Details" },
-      { title: "Adjust Macronutrients" },
-      { title: "Goal & Current Weight" },
-      { title: "Language" },
-    ],
-  },
-  {
-    id: 2,
-    collection: [
-      { title: "Preferences" },
-      { title: "Notifications" },
-      { title: "Terms and Conditions" },
-      { title: "Help & Support" },
-    ],
-  },
+// Screens that aren't finished yet. Turn one on once it does something real.
+export const FEATURES = {
+  steps: false,
+  language: false,
+  notifications: false,
+  terms: false,
+  help: false,
+};
+
+type ProfileSetting = {
+  title: string;
+  icon: ComponentProps<typeof Ionicons>["name"];
+  route?: Href;
+  hidden?: boolean;
+};
+
+export const profileSettings: ProfileSetting[][] = [
+  [
+    {
+      title: "Personal Details",
+      icon: "person-outline",
+      route: "/personalDetails",
+    },
+    {
+      title: "Adjust Macronutrients",
+      icon: "disc-outline",
+      route: "/editMacros",
+    },
+    { title: "Language", icon: "language-outline", hidden: !FEATURES.language },
+  ],
+  [
+    { title: "Load New Plan", icon: "barbell-outline", route: "/loadPlan" },
+    { title: "Workout History", icon: "calendar-outline", route: "/history" },
+    { title: "Backup & Restore", icon: "save-outline", route: "/backup" },
+  ],
+  [
+    {
+      title: "Preferences",
+      icon: "settings-outline",
+      route: "/preferences",
+    },
+    {
+      title: "Notifications",
+      icon: "notifications-outline",
+      hidden: !FEATURES.notifications,
+    },
+    {
+      title: "Terms and Conditions",
+      icon: "document-outline",
+      hidden: !FEATURES.terms,
+    },
+    {
+      title: "Help & Support",
+      icon: "help-circle-outline",
+      hidden: !FEATURES.help,
+    },
+  ],
 ];
 
 export const genderOptions: GenderType[] = ["Male", "Female", "Other"];

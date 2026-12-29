@@ -3,14 +3,16 @@ import { View } from "react-native";
 import MacroBlockComp from "./MacroBlockComp";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
-import { MacroState } from "@/store/macros/macroSlice";
+
+type MacroType = "protein" | "carbs" | "fats";
 
 interface MacroContentProps {
+  eaten: Record<MacroType, number>;
   showMacroFraction: boolean;
 }
 
-const MacroContent = ({ showMacroFraction }: MacroContentProps) => {
-  const macros: (keyof MacroState)[] = ["protein", "carbs", "fats"];
+const MacroContent = ({ eaten, showMacroFraction }: MacroContentProps) => {
+  const macros: MacroType[] = ["protein", "carbs", "fats"];
 
   const macroState = useSelector((state: RootState) => state.macros);
 
@@ -20,7 +22,7 @@ const MacroContent = ({ showMacroFraction }: MacroContentProps) => {
         <MacroBlockComp
           key={idx}
           macroType={macro}
-          tracked={macroState[macro].tracked}
+          tracked={eaten[macro]}
           goal={macroState[macro].goal}
           showMacroFraction={showMacroFraction}
         />

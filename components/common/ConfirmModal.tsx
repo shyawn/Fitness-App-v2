@@ -1,12 +1,12 @@
+import { themed } from "@/constants/theme";
 import React from "react";
 import {
   Modal,
   View,
-  Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  StyleSheet,
 } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { Typography } from "@/constants/typography";
 
 interface ConfirmModalProps {
@@ -30,10 +30,13 @@ const ConfirmModal = ({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) => {
+  const styles = useStyles();
   return (
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="fade"
       onRequestClose={onCancel}
     >
@@ -46,7 +49,7 @@ const ConfirmModal = ({
 
               <View className="flex flex-row gap-3 mt-6">
                 <TouchableOpacity
-                  className="flex-1 rounded-full border border-[#404040] items-center justify-center"
+                  className="flex-1 rounded-full border border-faint items-center justify-center"
                   onPress={onCancel}
                 >
                   <Text style={[Typography.largeBody, styles.cancelText]}>
@@ -56,11 +59,14 @@ const ConfirmModal = ({
 
                 <TouchableOpacity
                   className={`flex-1 rounded-full py-4 items-center justify-center ${
-                    destructive ? "bg-rose-500" : "bg-[#404040]"
+                    destructive ? "bg-danger" : "bg-accent"
                   }`}
                   onPress={onConfirm}
                 >
-                  <Text style={[Typography.largeBody, styles.confirmText]}>
+                  <Text
+                    className={destructive ? "text-on-danger" : "text-on-accent"}
+                    style={[Typography.largeBody, styles.confirmText]}
+                  >
                     {confirmText}
                   </Text>
                 </TouchableOpacity>
@@ -73,17 +79,17 @@ const ConfirmModal = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: "rgba(0,0,0,0.6)",
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
   },
   card: {
     width: "100%",
-    backgroundColor: "white",
+    backgroundColor: c.card,
     borderRadius: 20,
     padding: 24,
   },
@@ -93,15 +99,14 @@ const styles = StyleSheet.create({
   },
   message: {
     marginTop: 8,
-    color: "#636363",
+    color: c.muted,
   },
   cancelText: {
     fontWeight: 600,
   },
   confirmText: {
     fontWeight: 600,
-    color: "white",
   },
-});
+}));
 
 export default ConfirmModal;

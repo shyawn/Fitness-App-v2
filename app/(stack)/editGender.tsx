@@ -1,7 +1,9 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, StyleSheet, TouchableOpacity } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BackIcon from "@/components/common/BackIcon";
+import BaseButton from "@/components/common/BaseButton";
 import { Typography } from "@/constants/typography";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "expo-router";
@@ -34,8 +36,8 @@ export default function EditGender() {
             <TouchableOpacity
               key={idx}
               className={`${
-                item === adjustedGender ? "bg-[#404040]" : "bg-[#f8f8f8]"
-              } rounded-xl flex items-center justify-center w-full py-4 shadow-sm border-[0.5px] border-[#D7D7D7] ${
+                item === adjustedGender ? "bg-accent" : "bg-card"
+              } rounded-xl flex items-center justify-center w-full py-4 border-[0.5px] border-line ${
                 idx !== 0 && "mt-6"
               }`}
               onPress={() => setAdjustedGender(item)}
@@ -43,7 +45,7 @@ export default function EditGender() {
             >
               <Text
                 className={`text-lg font-medium ${
-                  item === adjustedGender ? "text-white" : "text-[#404040]"
+                  item === adjustedGender ? "text-on-accent" : "text-ink"
                 }`}
               >
                 {item}
@@ -52,14 +54,9 @@ export default function EditGender() {
           ))}
         </View>
 
-        <TouchableOpacity
-          className="absolute bottom-5 self-center rounded-full bg-[#404040] w-full py-5 flex items-center justify-center"
-          onPress={handleSave}
-        >
-          <Text style={[Typography.largeBody, styles.buttonText]}>
-            Save changes
-          </Text>
-        </TouchableOpacity>
+        <View className="absolute bottom-5 left-6 right-6">
+          <BaseButton text="Save" onPress={handleSave} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -70,9 +67,5 @@ const styles = StyleSheet.create({
     marginTop: 24,
     fontWeight: 600,
     textAlign: "center",
-  },
-  buttonText: {
-    fontWeight: 600,
-    color: "white",
   },
 });

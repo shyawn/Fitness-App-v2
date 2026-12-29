@@ -1,17 +1,16 @@
+import { themed, useColors } from "@/constants/theme";
 import BackIcon from "@/components/common/BackIcon";
 import React, { useRef, useState } from "react";
 import {
   View,
-  Text,
-  TextInput,
   TouchableWithoutFeedback,
   TouchableOpacity,
-  StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   Keyboard,
 } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import {
   useNavigation,
   usePreventRemove,
@@ -37,7 +36,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import SelectWorkoutDayContent from "@/components/editWorkout/SelectWorkoutDayContent";
 import SelectSupersetContent from "@/components/editWorkout/SelectSupersetContent";
 import { useBottomSheet } from "@/components/common/BottomSheetComp";
-import { getParamValue, isEmptyWorkoutInput, nextSupersetGroup } from "@/utils";
+import { getParamValue, nextSupersetGroup } from "@/utils";
 
 const emptyWorkout: Workout = {
   id: "",
@@ -49,6 +48,8 @@ const emptyWorkout: Workout = {
 };
 
 const editWorkout = () => {
+  const colors = useColors();
+  const styles = useStyles();
   const [showDropdown, setShowDropdown] = useState(false);
   const [error, setError] = useState("");
   const params = useLocalSearchParams();
@@ -62,11 +63,16 @@ const editWorkout = () => {
         ? (JSON.parse(params.sets) as WorkoutSetType[])
         : [],
     remarks: getParamValue(params.remarks),
+    target: getParamValue(params.target) || undefined,
     restSeconds: getParamValue(params.restSeconds)
       ? Number(getParamValue(params.restSeconds))
       : undefined,
     muscleGroup: getParamValue(params.muscleGroup) || undefined,
     supersetGroup: getParamValue(params.supersetGroup) || null,
+    swap: getParamValue(params.swap)
+      ? JSON.parse(getParamValue(params.swap))
+      : undefined,
+    swapped: getParamValue(params.swapped) === "true",
   };
 
   const [workout, setWorkout] = useState<Workout>(item ? item : emptyWorkout);
@@ -154,23 +160,53 @@ const editWorkout = () => {
     );
   };
 
+  const handleSwapName = (name: string) => {
+    setWorkout((prev) => {
+      const sets = prev.swap?.sets ?? [];
+      return {
+        ...prev,
+        // A new name means a different exercise, so the old target goes.
+        swap:
+          name === "" && sets.length === 0
+            ? undefined
+            : { name, target: undefined, sets },
+      };
+    });
+  };
+
+  // An empty name removes the stand-in. A new one starts with as many blank
+  // sets as the exercise it stands in for.
+  const withFinalSwap = (value: Workout): Workout => {
+    const name = value.swap?.name.trim();
+    if (!value.swap || !name) {
+      return { ...value, swap: undefined, swapped: false };
+    }
+    const sets =
+      value.swap.sets.length > 0
+        ? value.swap.sets
+        : value.sets.map(() => ({
+            id: Math.random().toString(),
+            reps: "",
+            weight: "",
+            done: false,
+          }));
+    return { ...value, swap: { ...value.swap, name, sets } };
+  };
+
   const saveWorkout = () => {
     const isEditing = typeof params.id === "string" && params.id.length > 0;
     if (
       workout.name === "" ||
       workout.day === "" ||
-      workout.sets.length === 0 ||
-      !workout.sets.every(
-        (set) =>
-          !isEmptyWorkoutInput(set.reps) && !isEmptyWorkoutInput(set.weight)
-      )
+      workout.sets.length === 0
     ) {
       setError("Please enter required fields");
     } else {
+      const finalWorkout = withFinalSwap(workout);
       if (isEditing) {
-        dispatch(storeEditWorkout({ ...workout }));
+        dispatch(storeEditWorkout(finalWorkout));
       } else {
-        dispatch(addWorkout({ ...workout, id: Date.now().toString() }));
+        dispatch(addWorkout({ ...finalWorkout, id: Date.now().toString() }));
       }
       justSavedRef.current = true;
       setWorkout(emptyWorkout);
@@ -198,7 +234,7 @@ const editWorkout = () => {
 
             <Text
               style={{ fontSize: hp(4) }}
-              className="px-6 mt-20 font-semibold text-neutral-700"
+              className="px-6 mt-20 font-semibold text-ink"
             >
               Workout
             </Text>
@@ -223,7 +259,7 @@ const editWorkout = () => {
             <View style={styles.divider} />
 
             <View className="px-6 mb-4">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Rest Timer
               </Text>
               <WorkoutInput
@@ -244,18 +280,18 @@ const editWorkout = () => {
             <View style={styles.divider} />
 
             <View className="px-6 mb-4">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Superset
               </Text>
               <TouchableOpacity
-                className="w-full p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
+                className="w-full p-3 rounded-lg border-[1px] border-line bg-card"
                 style={workout.day === "" && { opacity: 0.5 }}
                 disabled={workout.day === ""}
                 onPress={handleSelectSupersetPress}
               >
                 <Text
                   className="capitalize"
-                  style={!supersetPartner && { color: "#999" }}
+                  style={!supersetPartner && { color: colors.muted }}
                 >
                   {workout.day === ""
                     ? "Select a day first"
@@ -268,14 +304,43 @@ const editWorkout = () => {
 
             <View style={styles.divider} />
 
+            <View className="px-6 mb-4">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
+                Swap Exercise
+              </Text>
+              <TextInput
+                className="w-full p-3 rounded-lg border-[1px] border-line bg-card"
+                placeholder="Exercise to do instead, e.g. Leg Press"
+                value={workout.swap?.name ?? ""}
+                onChangeText={handleSwapName}
+              />
+            </View>
+
+            <View style={styles.divider} />
+
+            <View className="px-6 mb-4">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
+                Target
+              </Text>
+              <TextInput
+                className="w-full p-3 rounded-lg border-[1px] border-line bg-card"
+                placeholder="e.g. 3 x 8-12, next 12/10/8 at 20 kg"
+                value={workout.target ?? ""}
+                onChangeText={(text) =>
+                  setWorkout({ ...workout, target: text || undefined })
+                }
+              />
+            </View>
+
+            <View style={styles.divider} />
+
             <View className="px-6">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Remarks
               </Text>
               <TextInput
                 style={styles.textarea}
                 placeholder="Enter remarks here"
-                placeholderTextColor="#999"
                 multiline={true}
                 value={workout.remarks}
                 onChangeText={(text) =>
@@ -305,21 +370,21 @@ const editWorkout = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   divider: {
     height: 6,
-    backgroundColor: "#e4e3e3",
+    backgroundColor: c.line,
     marginVertical: hp(3),
   },
   textarea: {
     height: 100,
-    backgroundColor: "white",
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     borderRadius: 8,
     padding: 12,
     textAlignVertical: "top",
   },
-});
+}));
 
 export default editWorkout;

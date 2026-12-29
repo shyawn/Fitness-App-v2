@@ -1,5 +1,7 @@
+import { themed } from "@/constants/theme";
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { Workout } from "@/types";
@@ -19,6 +21,7 @@ const SelectSupersetContent = ({
   onSelect,
   onClose,
 }: SelectSupersetContentProps) => {
+  const styles = useStyles();
   const workoutList = useSelector((state: RootState) => state.workout);
 
   const currentPartner = workoutList.find(
@@ -54,13 +57,13 @@ const SelectSupersetContent = ({
 
       <Text
         style={{ fontSize: hp(3.5) }}
-        className="text-center mb-3 font-semibold text-[#404040]"
+        className="text-center mb-3 font-semibold text-ink"
       >
         Superset With
       </Text>
 
       {candidates.length === 0 ? (
-        <Text className="text-center text-[#999] my-4">
+        <Text className="text-center text-muted my-4">
           No other exercises on this day yet
         </Text>
       ) : (
@@ -71,7 +74,7 @@ const SelectSupersetContent = ({
           >
             <Text style={Typography.largeBody}>None</Text>
             <View
-              className="rounded-full h-[22px] w-[22px] border border-1 border-[#404040] flex items-center justify-center"
+              className="rounded-full h-[22px] w-[22px] border border-faint flex items-center justify-center"
               style={selectedId === null && styles.active}
             >
               <View style={styles.innerCircle} />
@@ -88,7 +91,7 @@ const SelectSupersetContent = ({
                 {candidate.name}
               </Text>
               <View
-                className="rounded-full h-[22px] w-[22px] border border-1 border-[#404040] flex items-center justify-center"
+                className="rounded-full h-[22px] w-[22px] border border-faint flex items-center justify-center"
                 style={selectedId === candidate.id && styles.active}
               >
                 <View style={styles.innerCircle} />
@@ -105,21 +108,21 @@ const SelectSupersetContent = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   closeContainer: {
     position: "absolute",
     top: 0,
     left: 0,
   },
   active: {
-    backgroundColor: "#404040",
+    backgroundColor: c.accentInk,
   },
   innerCircle: {
     width: 8,
     height: 8,
     borderRadius: 100,
-    backgroundColor: "white",
+    backgroundColor: c.card,
   },
-});
+}));
 
 export default SelectSupersetContent;

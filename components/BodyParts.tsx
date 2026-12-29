@@ -1,38 +1,46 @@
-import { View, Text, FlatList, TouchableOpacity, Image } from "react-native";
+import { FlatList, TouchableOpacity, Image } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React from "react";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import { TAB_BAR_SPACE } from "@/components/common/TabBar";
 import { bodyParts } from "@/constants";
 import { LinearGradient } from "expo-linear-gradient";
 import { Router, useRouter } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { ExerciseType } from "@/types";
 
-export default function BodyParts() {
+export default function BodyParts({ header }: { header: React.ReactElement }) {
   const router = useRouter();
   return (
-    <View className="mx-4">
-      <Text
-        style={{ fontSize: hp(3) }}
-        className="font-semibold text-neutral-700 pb-2"
-      >
-        Exercises
-      </Text>
-
-      <FlatList
-        data={bodyParts}
-        numColumns={2}
-        keyExtractor={(item) => item.name}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 50 }}
-        columnWrapperStyle={{ justifyContent: "space-between" }}
-        renderItem={({ item, index }) => (
-          <BodyPartCard router={router} index={index} item={item} />
-        )}
-      />
-    </View>
+    <FlatList
+      className="flex-1"
+      ListHeaderComponent={
+        <>
+          {header}
+          <Text
+            style={{ fontSize: hp(3) }}
+            className="mx-4 font-semibold text-ink pb-2"
+          >
+            Exercises
+          </Text>
+        </>
+      }
+      data={bodyParts}
+      numColumns={2}
+      keyExtractor={(item) => item.name}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
+      columnWrapperStyle={{
+        justifyContent: "space-between",
+        marginHorizontal: 16,
+      }}
+      renderItem={({ item, index }) => (
+        <BodyPartCard router={router} index={index} item={item} />
+      )}
+    />
   );
 }
 
@@ -48,7 +56,7 @@ const BodyPartCard = ({
   return (
     <Animated.View
       entering={FadeInDown.duration(400)
-        .delay(index * 200)
+        .delay(index * 60)
         .springify()}
     >
       <TouchableOpacity

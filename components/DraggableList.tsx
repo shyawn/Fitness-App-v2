@@ -1,10 +1,6 @@
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { useColors } from "@/constants/theme";
+import { Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/common/AppText";
 import DragList, { DragListRenderItemInfo } from "react-native-draglist";
 import { Workout } from "@/types";
 import {
@@ -23,21 +19,25 @@ import { AppDispatch, RootState } from "../store/store";
 import {
   deleteWorkout,
   editWorkoutSets,
+  setSwapped,
 } from "@/store/workoutPlan/workoutSlice";
 import { startTimer } from "@/store/restTimer/restTimerSlice";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useMemo, useState } from "react";
 import WorkoutSetComp from "./editWorkout/WorkoutSetComp";
+import { TAB_BAR_SPACE } from "./common/TabBar";
+import ConfirmModal from "./common/ConfirmModal";
+import { activeWorkout } from "@/utils/swap";
 
 const supersetColors: Record<string, string> = {
-  A: "#f43f5e",
-  B: "#3b82f6",
-  C: "#22c55e",
-  D: "#f59e0b",
+  A: "#7C9CFF",
+  B: "#FFB454",
+  C: "#C58BFF",
+  D: "#4FD6C4",
 };
 
-const getSupersetColor = (group: string) => supersetColors[group] ?? "#a855f7";
+const getSupersetColor = (group: string) => supersetColors[group] ?? "#C58BFF";
 
 interface DraggableProps {
   selectedDay: string;
@@ -48,10 +48,12 @@ export default function DraggableList({
   selectedDay,
   onReordered,
 }: DraggableProps) {
+  const colors = useColors();
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const workoutList = useSelector((state: RootState) => state.workout);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<Workout | null>(null);
 
   function keyExtractor(item: Workout) {
     return item.id;
@@ -70,25 +72,27 @@ export default function DraggableList({
   function renderItem(info: DragListRenderItemInfo<Workout>) {
     const { item, onDragStart, onDragEnd, isActive: isDragging } = info;
     const isOpen = expandedId === item.id;
+    const active = activeWorkout(item);
 
     const handleUpdateRedux = (action: any) => {
       const updatedWorkout =
         typeof action === "function"
-          ? action(item) // if function, pass the current item as 'prev'
+          ? action(active) // if function, pass the current item as 'prev'
           : action; // if object, use it directly
 
       dispatch(
         editWorkoutSets({
           workoutId: item.id,
           sets: updatedWorkout.sets,
+          swapped: active.swapped,
         })
       );
     };
 
     const workoutComplete =
-      Array.isArray(item?.sets) &&
-      item.sets.length > 0 &&
-      item.sets.every((set) => set.done === true);
+      Array.isArray(active?.sets) &&
+      active.sets.length > 0 &&
+      active.sets.every((set) => set.done === true);
 
     const supersetColor = item.supersetGroup
       ? getSupersetColor(item.supersetGroup)
@@ -96,8 +100,11 @@ export default function DraggableList({
 
     return (
       <View
-        className="my-1 border-[1px] bg-white border-[#A9A9A9] rounded-lg overflow-hidden flex-row"
-        style={workoutComplete && { backgroundColor: "#D0F0C0" }}
+        className="my-1 border-[1px] bg-card border-line rounded-2xl overflow-hidden flex-row"
+        style={workoutComplete && {
+          backgroundColor: colors.accentSoft,
+          borderColor: colors.accentInk,
+        }}
       >
         {supersetColor && (
           <View style={{ width: 4, backgroundColor: supersetColor }} />
@@ -130,7 +137,7 @@ export default function DraggableList({
                       <MaterialIcons
                         name="drag-indicator"
                         size={18}
-                        color="#999"
+                        color={colors.muted}
                       />
                     </Animated.View>
                   )}
@@ -138,50 +145,79 @@ export default function DraggableList({
                     className="font-semibold text-[16px] capitalize shrink"
                     numberOfLines={1}
                   >
-                    {item.name}
+                    {active.name}
                   </Text>
                   {item.supersetGroup && (
                     <View
+                      className="self-start"
                       style={[
                         styles.supersetPill,
-                        { backgroundColor: supersetColor ?? "#a855f7" },
+                        { backgroundColor: supersetColor ?? undefined },
                       ]}
                     >
-                      <Text className="text-white text-[10px] font-semibold">
+                      <Text className="text-on-accent text-[10px] font-semibold">
                         Superset {item.supersetGroup}
                       </Text>
                     </View>
                   )}
                 </Animated.View>
-                <Text className="text-[#636363]">
-                  {Array.isArray(item?.sets) ? item.sets.length : 0} sets &bull;{" "}
-                  {Array.isArray(item?.sets)
-                    ? item.sets.filter((set) => set.done).length
+                <Text className="text-muted">
+                  {Array.isArray(active?.sets) ? active.sets.length : 0} sets &bull;{" "}
+                  {Array.isArray(active?.sets)
+                    ? active.sets.filter((set) => set.done).length
                     : 0}{" "}
                   completed
                 </Text>
+                {!!active.target && (
+                  <Text className="text-muted text-[12px] mt-1">
+                    Target: {active.target}
+                  </Text>
+                )}
+                {item.swap && (
+                  <TouchableOpacity
+                    className="flex-row items-center gap-1 mt-1 py-1 self-start"
+                    hitSlop={6}
+                    onPress={() =>
+                      dispatch(
+                        setSwapped({
+                          workoutId: item.id,
+                          swapped: !item.swapped,
+                        })
+                      )
+                    }
+                  >
+                    <Ionicons name="swap-horizontal" size={14} color={colors.accentInk} />
+                    <Text className="text-accent-ink text-[12px] font-semibold shrink">
+                      {item.swapped
+                        ? `Back to ${item.name}`
+                        : `Swap to ${item.swap.name}`}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
-              <View className="flex flex-row gap-4">
+              <View className="flex flex-row gap-2">
                 <TouchableOpacity
                   style={{ height: hp(4), width: hp(4) }}
-                  className="bg-[#404040] rounded-full items-center justify-center"
+                  accessibilityLabel={`Start rest for ${active.name}`}
+                  className="bg-raised rounded-full items-center justify-center"
                   onPress={() =>
                     dispatch(
                       startTimer({
                         workoutId: item.id,
-                        label: item.name,
+                        label: active.name,
                         totalSeconds: item.restSeconds || 60,
                       })
                     )
                   }
                 >
-                  <Ionicons name="timer-outline" size={wp(4.5)} color="white" />
+                  <Ionicons name="timer-outline" size={wp(4.5)} color={colors.accentInk} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={{ height: hp(4), width: hp(4) }}
-                  className="bg-[#999] rounded-full items-center justify-center"
+                  accessibilityLabel={`Edit ${item.name}`}
+                  className="bg-raised rounded-full items-center justify-center"
                   onPress={() =>
                     router.push({
                       pathname: "/editWorkout",
@@ -189,21 +225,26 @@ export default function DraggableList({
                         ...item,
                         sets: JSON.stringify(item.sets),
                         priority: item.priority ? "true" : "",
+                        swap: item.swap ? JSON.stringify(item.swap) : "",
+                        swapped: item.swapped ? "true" : "",
                       },
                     })
                   }
                 >
-                  <Ionicons name="pencil" size={wp(4)} color="white" />
+                  <Ionicons name="pencil" size={wp(4)} color={colors.muted} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={{ height: hp(4), width: hp(4) }}
-                  className="bg-rose-500 rounded-full items-center justify-center"
-                  onPress={() => {
-                    dispatch(deleteWorkout(item));
-                  }}
+                  className="bg-raised rounded-full items-center justify-center"
+                  accessibilityLabel={`Delete ${item.name}`}
+                  onPress={() => setToDelete(item)}
                 >
-                  <Ionicons name="trash" size={hp(2.5)} color="white" />
+                  <Ionicons
+                    name="trash-outline"
+                    size={wp(4.5)}
+                    color={colors.danger}
+                  />
                 </TouchableOpacity>
               </View>
             </View>
@@ -212,8 +253,7 @@ export default function DraggableList({
           {isOpen && (
             <View className="px-3 pb-3">
               <WorkoutSetComp
-                workout={item}
-                nested={true}
+                workout={active}
                 setWorkout={handleUpdateRedux}
               />
             </View>
@@ -240,14 +280,31 @@ export default function DraggableList({
   }
 
   return (
-    <DragList
-      data={filteredWorkouts}
-      keyExtractor={(item) => keyExtractor(item)}
-      onReordered={reorderWorkout}
-      renderItem={renderItem}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 100 }}
-    />
+    <>
+      <DragList
+        // Without a set height the list grows past the screen and can't scroll.
+        containerStyle={{ flex: 1 }}
+        data={filteredWorkouts}
+        keyExtractor={(item) => keyExtractor(item)}
+        onReordered={reorderWorkout}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: TAB_BAR_SPACE }}
+      />
+      <ConfirmModal
+        visible={toDelete !== null}
+        title="Delete exercise?"
+        message={`This removes ${toDelete?.name ?? "it"} from your plan. Workouts you've already done stay in your history.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        destructive
+        onConfirm={() => {
+          if (toDelete) dispatch(deleteWorkout(toDelete));
+          setToDelete(null);
+        }}
+        onCancel={() => setToDelete(null)}
+      />
+    </>
   );
 }
 

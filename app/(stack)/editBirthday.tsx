@@ -1,7 +1,10 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useColors } from "@/constants/theme";
+import { View, StyleSheet } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BackIcon from "@/components/common/BackIcon";
+import BaseButton from "@/components/common/BaseButton";
 import { Typography } from "@/constants/typography";
 import { DatePicker } from "@quidone/react-native-wheel-picker";
 import { useDispatch, useSelector } from "react-redux";
@@ -11,6 +14,7 @@ import { updateDob } from "@/store/profile/profileSlice";
 import { format } from "date-fns";
 
 export default function EditBirthday() {
+  const colors = useColors();
   const { dob } = useSelector((state: RootState) => state.profile);
 
   const [adjustedDob, setAdjustedDob] = useState(
@@ -35,21 +39,21 @@ export default function EditBirthday() {
         <View className="flex-1 justify-center items-center">
           <DatePicker
             visibleItemCount={7}
-            itemTextStyle={[Typography.subheader, styles.wheelItem]}
+            itemTextStyle={[
+              Typography.subheader,
+              styles.wheelItem,
+              { color: colors.ink },
+            ]}
+            overlayItemStyle={{ backgroundColor: colors.ink, opacity: 0.08 }}
             date={adjustedDob}
             onDateChanged={({ date }) => setAdjustedDob(date)}
             enableScrollByTapOnItem={true}
           />
         </View>
 
-        <TouchableOpacity
-          className="absolute bottom-5 self-center rounded-full bg-[#404040] w-full py-5 flex items-center justify-center"
-          onPress={handleSave}
-        >
-          <Text style={[Typography.largeBody, styles.buttonText]}>
-            Save changes
-          </Text>
-        </TouchableOpacity>
+        <View className="absolute bottom-5 left-6 right-6">
+          <BaseButton text="Save" onPress={handleSave} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -60,10 +64,6 @@ const styles = StyleSheet.create({
     marginTop: 24,
     fontWeight: 600,
     textAlign: "center",
-  },
-  buttonText: {
-    fontWeight: 600,
-    color: "white",
   },
   wheelItem: {
     marginTop: 5,

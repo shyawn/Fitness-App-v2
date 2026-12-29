@@ -1,6 +1,7 @@
+import { themed, useColors } from "@/constants/theme";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React from "react";
-import { Modal, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Modal, TouchableOpacity, View } from "react-native";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -13,8 +14,17 @@ interface ModalProps {
 }
 
 const BaseModal = ({ visible, modalContent, setVisible }: ModalProps) => {
+  const colors = useColors();
+  const styles = useStyles();
   return (
-    <Modal animationType="fade" transparent={true} visible={visible}>
+    <Modal
+      animationType="fade"
+      transparent={true}
+      statusBarTranslucent
+      navigationBarTranslucent
+      visible={visible}
+      onRequestClose={() => setVisible(false)}
+    >
       <View style={styles.centeredView}>
         <View style={[styles.modalView, { width: wp(80) }]}>
           {modalContent}
@@ -23,7 +33,7 @@ const BaseModal = ({ visible, modalContent, setVisible }: ModalProps) => {
             onPress={() => setVisible(false)}
             className="absolute right-3 top-3"
           >
-            <Ionicons name="close" size={hp(3)} color="gray" />
+            <Ionicons name="close" size={hp(3)} color={colors.muted} />
           </TouchableOpacity>
         </View>
       </View>
@@ -31,7 +41,7 @@ const BaseModal = ({ visible, modalContent, setVisible }: ModalProps) => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   centeredView: {
     flex: 1,
     justifyContent: "center",
@@ -39,7 +49,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, .5)",
   },
   modalView: {
-    backgroundColor: "white",
+    backgroundColor: c.card,
     borderRadius: 8,
     padding: 20,
     paddingTop: 30,
@@ -54,6 +64,6 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
-});
+}));
 
 export default BaseModal;

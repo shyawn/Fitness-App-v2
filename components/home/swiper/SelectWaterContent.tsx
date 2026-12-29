@@ -1,10 +1,12 @@
+import { themed, useColors } from "@/constants/theme";
 import CloseIcon from "@/components/common/CloseIcon";
 import { Typography } from "@/constants/typography";
 import { RootState } from "@/store/store";
 import { calcHydrationCup, hydrationServingRange } from "@/utils";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { useDispatch, useSelector } from "react-redux";
 import WheelPicker from "@quidone/react-native-wheel-picker";
 import { updateServingAmt } from "@/store/hydration/hydrationSlice";
@@ -18,6 +20,8 @@ const SelectWaterContent = ({
   onClose,
   setPanning,
 }: SelectWaterContentProps) => {
+  const colors = useColors();
+  const styles = useStyles();
   const [showPicker, setShowPicker] = useState(false);
 
   const { servingAmt } = useSelector((state: RootState) => state.hydration);
@@ -48,7 +52,7 @@ const SelectWaterContent = ({
             style={Typography.largeBody}
           >{`${servingAmt} ml (${calcHydrationCup(servingAmt)} cup)`}</Text>
 
-          <Ionicons name="pencil" color="#D7D7D7" size={18} />
+          <Ionicons name="pencil" color={colors.muted} size={18} />
         </View>
       </TouchableOpacity>
 
@@ -57,7 +61,12 @@ const SelectWaterContent = ({
           style={{ alignSelf: "center" }}
           width={120}
           itemHeight={40}
-          itemTextStyle={[Typography.subheader, styles.wheelItem]}
+          itemTextStyle={[
+            Typography.subheader,
+            styles.wheelItem,
+            { color: colors.ink },
+          ]}
+          overlayItemStyle={{ backgroundColor: colors.ink, opacity: 0.08 }}
           data={data}
           value={servingAmt}
           onValueChanged={({ item: { value } }) =>
@@ -79,7 +88,7 @@ const SelectWaterContent = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   container: {
     marginBottom: 40,
   },
@@ -99,7 +108,7 @@ const styles = StyleSheet.create({
   },
   body: {
     textAlign: "center",
-    color: "#999",
+    color: c.muted,
   },
   closeContainer: {
     position: "absolute",
@@ -120,6 +129,6 @@ const styles = StyleSheet.create({
   wheelItem: {
     marginTop: 5,
   },
-});
+}));
 
 export default SelectWaterContent;
