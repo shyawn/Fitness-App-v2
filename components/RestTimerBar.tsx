@@ -1,8 +1,20 @@
-import React, { useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import React, { useLayoutEffect, useState } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Vibration,
+} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store/store";
-import { pauseTimer, resumeTimer, tick, clearTimer } from "@/store/restTimer/restTimerSlice";
+import {
+  pauseTimer,
+  resumeTimer,
+  finishTimer,
+  clearTimer,
+  secondsLeft,
+} from "@/store/restTimer/restTimerSlice";
 import Ionicons from "@react-native-vector-icons/ionicons";
 
 const formatTime = (seconds: number) => {
@@ -13,18 +25,30 @@ const formatTime = (seconds: number) => {
 
 export default function RestTimerBar() {
   const dispatch = useDispatch<AppDispatch>();
-  const { workoutId, label, remainingSeconds, isRunning } = useSelector(
-    (state: RootState) => state.restTimer
-  );
+  const timer = useSelector((state: RootState) => state.restTimer);
+  const { workoutId, label, endsAt } = timer;
+  const [now, setNow] = useState(Date.now());
+  const isRunning = endsAt !== null;
 
-  useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => dispatch(tick()), 1000);
+  // Runs before drawing, so a new timer never flashes an old time.
+  useLayoutEffect(() => {
+    if (endsAt === null) return;
+    const update = () => {
+      const current = Date.now();
+      setNow(current);
+      if (current < endsAt) return;
+      dispatch(finishTimer());
+      // No buzz if it ran out long ago, while the phone was locked.
+      if (current - endsAt < 3000) Vibration.vibrate([0, 400, 200, 400]);
+    };
+    update();
+    const interval = setInterval(update, 250);
     return () => clearInterval(interval);
-  }, [isRunning, dispatch]);
+  }, [endsAt, dispatch]);
 
   if (!workoutId) return null;
 
+  const remainingSeconds = secondsLeft(timer, now);
   const isDone = remainingSeconds === 0;
 
   return (
