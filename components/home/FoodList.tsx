@@ -1,12 +1,16 @@
+import { themed, useColors } from "@/constants/theme";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { useSelector } from "react-redux";
 import { Typography } from "@/constants/typography";
 import { RootState } from "@/store/store";
 
 const FoodList = ({ date }: { date: string }) => {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
   const allFoods = useSelector((state: RootState) => state.daily.foods);
   const foods = allFoods.filter((food) => food.date === date);
@@ -16,11 +20,13 @@ const FoodList = ({ date }: { date: string }) => {
       <View className="flex-row items-center justify-between">
         <Text style={[Typography.largeBody, styles.title]}>Food</Text>
         <TouchableOpacity
-          className="flex-row items-center gap-1 bg-[#404040] rounded-full px-3 py-2"
+          accessibilityRole="button"
+          accessibilityLabel="Add food"
+          hitSlop={8}
+          className="w-9 h-9 items-center justify-center bg-accent rounded-full"
           onPress={() => router.push({ pathname: "/addFood", params: { date } })}
         >
-          <Ionicons name="add" color="white" size={16} />
-          <Text className="text-xs text-white">Add food</Text>
+          <Ionicons name="add" color={colors.onAccent} size={22} />
         </TouchableOpacity>
       </View>
 
@@ -50,21 +56,21 @@ const FoodList = ({ date }: { date: string }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   container: {
-    backgroundColor: "white",
+    backgroundColor: c.card,
     marginTop: 16,
     padding: 16,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#e6e6e6",
+    borderColor: c.line,
   },
   title: {
     fontWeight: 600,
   },
   muted: {
-    color: "#636363",
+    color: c.muted,
   },
-});
+}));
 
 export default FoodList;

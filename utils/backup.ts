@@ -5,7 +5,7 @@ import type { AppState } from "@/store/store";
 const BACKUP_APP = "fitness-app-v2";
 const BACKUP_VERSION = 3; // 2 added history, 3 added daily records
 
-// restTimer and schedule (the selected day) are temporary, so they're left out.
+// restTimer and calendar (the selected day) are temporary, so they're left out.
 const BACKUP_KEYS = [
   "workout",
   "macros",

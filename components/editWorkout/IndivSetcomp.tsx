@@ -1,16 +1,12 @@
+import { themed, useColors } from "@/constants/theme";
 import { REGEX } from "@/constants/regex";
 import { Typography } from "@/constants/typography";
 import { Workout, WorkoutSetType } from "@/types";
 import { isEmptyWorkoutInput } from "@/utils";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { Dispatch, SetStateAction, useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -19,7 +15,6 @@ import {
 interface IndivSetCompProps {
   index: number;
   set: WorkoutSetType;
-  nested?: boolean;
   setWorkout: Dispatch<SetStateAction<Workout>>;
   onDelete: (id: string) => void;
 }
@@ -27,10 +22,11 @@ interface IndivSetCompProps {
 const IndivSetComp = ({
   index,
   set,
-  nested = false,
   setWorkout,
   onDelete,
 }: IndivSetCompProps) => {
+  const colors = useColors();
+  const styles = useStyles();
   // Kept local so typing doesn't propagate to the parent (and Redux) on
   // every keystroke — when this row lives inside DraggableList's DragList,
   // any Redux update gives the list a new `data` reference, which makes
@@ -83,13 +79,13 @@ const IndivSetComp = ({
       style={[
         styles.container,
         index !== 1 && { marginTop: 6 },
-        set.done && { backgroundColor: "#D0F0C0" },
+        set.done && { backgroundColor: colors.accentSoft },
       ]}
     >
       <Text style={[Typography.body, styles.index]}>{index}</Text>
 
-      <View className="flex flex-row gap-3 justify-center">
-        <View style={{ width: nested ? "31%" : "33%" }}>
+      <View className="flex-1 flex-row gap-3 mx-3">
+        <View className="flex-1">
           <Text style={[Typography.smallBody, styles.subheader]}>Reps</Text>
           <TextInput
             style={[
@@ -97,7 +93,6 @@ const IndivSetComp = ({
               showMissing && isEmptyWorkoutInput(repsText) && styles.missing,
             ]}
             placeholder="0"
-            placeholderTextColor="#999"
             value={repsText}
             keyboardType="decimal-pad"
             onChangeText={(text) => handleChange("reps", text)}
@@ -105,7 +100,7 @@ const IndivSetComp = ({
           />
         </View>
 
-        <View style={{ width: nested ? "31%" : "33%" }}>
+        <View className="flex-1">
           <Text style={[Typography.smallBody, styles.subheader]}>
             Weight (kg)
           </Text>
@@ -115,7 +110,6 @@ const IndivSetComp = ({
               showMissing && isEmptyWorkoutInput(weightText) && styles.missing,
             ]}
             placeholder="0"
-            placeholderTextColor="#999"
             value={weightText}
             keyboardType="decimal-pad"
             onChangeText={(text) => handleChange("weight", text)}
@@ -129,38 +123,40 @@ const IndivSetComp = ({
           style={{
             height: hp(4),
             width: hp(4),
-            backgroundColor: set.done ? "#32CD32" : "#D7D7D7",
+            backgroundColor: set.done ? colors.accent : colors.line,
           }}
+          accessibilityLabel={`Set ${index} done`}
           className="rounded-lg items-center justify-center"
           onPress={handleDone}
         >
           <Ionicons
             name="checkmark"
-            color={set.done ? "white" : "#b1b1b1"}
+            color={set.done ? colors.onAccent : colors.muted}
             size={18}
           />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={{ height: hp(4), width: hp(4) }}
-          className="bg-rose-500 rounded-lg items-center justify-center"
+          accessibilityLabel={`Delete set ${index}`}
+          className="rounded-lg items-center justify-center"
           onPress={() => onDelete(set.id)}
         >
-          <Ionicons name="trash" size={hp(2.5)} color="white" />
+          <Ionicons name="trash-outline" size={18} color={colors.danger} />
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   container: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: c.raised,
     borderWidth: 0.5,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     borderRadius: 8,
     padding: 8,
   },
@@ -170,20 +166,21 @@ const styles = StyleSheet.create({
   },
   subheader: {
     fontWeight: 500,
-    color: "#999",
+    color: c.muted,
     marginBottom: 4,
   },
   inputContainer: {
+    minWidth: 0,
     textAlign: "center",
     borderWidth: 1,
-    borderColor: "#D7D7D7",
-    backgroundColor: "white",
+    borderColor: c.line,
+    backgroundColor: c.card,
     paddingVertical: 6,
     borderRadius: 8,
   },
   missing: {
-    borderColor: "red",
+    borderColor: c.danger,
   },
-});
+}));
 
 export default IndivSetComp;

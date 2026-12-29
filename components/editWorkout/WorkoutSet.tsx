@@ -1,6 +1,7 @@
 import { Workout } from "@/types";
 import React, { Dispatch, SetStateAction } from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/common/AppText";
 import WorkoutSetComp from "./WorkoutSetComp";
 
 interface WorkoutSetProps {
@@ -12,7 +13,7 @@ interface WorkoutSetProps {
 const WorkoutSet = ({ workout, error, setWorkout }: WorkoutSetProps) => {
   return (
     <View className="px-6 mb-4">
-      <Text className="mb-2 font-semibold text-[18px] text-gray-500">Sets</Text>
+      <Text className="mb-2 font-semibold text-[18px] text-muted">Sets</Text>
 
       <WorkoutSetComp workout={workout} setWorkout={setWorkout} error={error} />
     </View>

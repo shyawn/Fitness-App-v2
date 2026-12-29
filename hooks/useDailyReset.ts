@@ -1,5 +1,6 @@
 import { setLastResetDate } from "@/store/reset/resetSlice";
-import { setSelectedDay } from "@/store/schedule/scheduleSlice";
+import { selectDay } from "@/store/calendar/calendarSlice";
+import { toDateKey } from "@/utils/daily";
 import { RootState } from "@/store/store";
 import { resetWorkoutSets } from "@/store/workoutPlan/workoutSlice";
 import { isToday, parseISO } from "date-fns";
@@ -26,7 +27,7 @@ export const useDailyReset = () => {
       dispatch(resetWorkoutSets());
       dispatch(setLastResetDate());
       // The app may have stayed open overnight on yesterday.
-      dispatch(setSelectedDay(new Date().toISOString()));
+      dispatch(selectDay(toDateKey(new Date())));
     }
   };
 

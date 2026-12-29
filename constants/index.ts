@@ -25,7 +25,6 @@ export const week = [
 export const FEATURES = {
   steps: false,
   language: false,
-  preferences: false,
   notifications: false,
   terms: false,
   help: false,
@@ -61,7 +60,7 @@ export const profileSettings: ProfileSetting[][] = [
     {
       title: "Preferences",
       icon: "settings-outline",
-      hidden: !FEATURES.preferences,
+      route: "/preferences",
     },
     {
       title: "Notifications",

@@ -1,5 +1,7 @@
+import { themed } from "@/constants/theme";
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import * as Clipboard from "expo-clipboard";
@@ -18,6 +20,7 @@ import {
 } from "@/utils/plan";
 
 export default function LoadPlan() {
+  const styles = useStyles();
   const dispatch = useDispatch();
   const currentCount = useSelector((state: RootState) => state.workout.length);
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -53,27 +56,29 @@ export default function LoadPlan() {
         <Text style={[Typography.subheader, styles.header]}>Load New Plan</Text>
 
         <View className="mt-10 mb-4 gap-3">
-          {!plan && (
-            <Text style={Typography.body}>
-              Open a plan file, or copy a plan's text and paste it here. You'll
-              see it before anything changes. Loading replaces your exercises and
-              keeps your history.
-            </Text>
-          )}
           <View className="flex-row gap-3">
             <View className="flex-1">
               <BaseButton
                 text="Open file"
+                icon="folder-open-outline"
                 onPress={() => openPlan(pickJsonFile)}
               />
             </View>
             <View className="flex-1">
               <BaseButton
                 text="Paste"
+                icon="clipboard-outline"
                 onPress={() => openPlan(() => Clipboard.getStringAsync())}
               />
             </View>
           </View>
+          {!plan && (
+            <Text className="px-1 text-[13px] leading-5 text-muted">
+              Open a plan file, or copy a plan's text and paste it. You'll see
+              the plan before anything changes. Loading it replaces your
+              exercises and keeps your history.
+            </Text>
+          )}
           {message !== "" && (
             <Text className="text-center mt-3" style={Typography.body}>
               {message}
@@ -101,12 +106,12 @@ export default function LoadPlan() {
                           ? ` (superset ${exercise.superset})`
                           : ""}
                       </Text>
-                      <Text className="text-[#636363]" style={{ fontSize: 12 }}>
+                      <Text className="text-muted" style={{ fontSize: 12 }}>
                         {formatTarget(exercise)}
                       </Text>
                       {exercise.swap && (
                         <Text
-                          className="text-[#636363]"
+                          className="text-muted"
                           style={{ fontSize: 12 }}
                         >
                           Swap: {exercise.swap.name},{" "}
@@ -121,6 +126,7 @@ export default function LoadPlan() {
             <View className="pb-5 pt-2">
               <BaseButton
                 text="Load this plan"
+                icon="download-outline"
                 onPress={() => setConfirming(true)}
               />
             </View>
@@ -142,21 +148,21 @@ export default function LoadPlan() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   header: {
     marginTop: 24,
     fontWeight: 600,
     textAlign: "center",
   },
   card: {
-    backgroundColor: "#f8f8f8",
+    backgroundColor: c.card,
     borderRadius: 16,
     borderWidth: 0.5,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     padding: 16,
     marginBottom: 12,
   },
   day: {
     fontWeight: 700,
   },
-});
+}));

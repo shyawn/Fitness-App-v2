@@ -1,4 +1,5 @@
-import { View, Text, ScrollView } from "react-native";
+import { View, ScrollView } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React from "react";
 import { useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
@@ -23,9 +24,9 @@ export default function exerciseDetails() {
         .filter(Boolean);
 
   return (
-    <SafeAreaView className="bg-white">
+    <SafeAreaView className="bg-card">
       <View>
-        <View className=" bg-neutral-200 rounded-b-[40px]">
+        <View className=" bg-raised rounded-b-[40px]">
           <Image
             source={{ uri: item.gifUrl }}
             contentFit="cover"
@@ -42,44 +43,44 @@ export default function exerciseDetails() {
         >
           <Text
             style={{ fontSize: hp(3.5) }}
-            className="font-semibold text-neutral-800 tracking-wide capitalize mb-3"
+            className="font-semibold text-ink tracking-wide capitalize mb-3"
           >
             {item.name}
           </Text>
 
           <Text
             style={{ fontSize: hp(2) }}
-            className="text-neutral-700 tracking-wide mb-2"
+            className="text-ink tracking-wide mb-2"
           >
             Equipment:{" "}
-            <Text className="font-bold text-neutral-800 capitalize">
+            <Text className="font-bold text-ink capitalize">
               {item?.equipment}
             </Text>
           </Text>
 
           <Text
             style={{ fontSize: hp(2) }}
-            className="text-neutral-700 tracking-wide mb-2"
+            className="text-ink tracking-wide mb-2"
           >
             Secondary muscles:{" "}
-            <Text className="font-bold text-neutral-800 capitalize">
+            <Text className="font-bold text-ink capitalize">
               {secondaryMuscles.join(", ")}
             </Text>
           </Text>
 
           <Text
             style={{ fontSize: hp(2) }}
-            className="text-neutral-700 tracking-wide mb-3"
+            className="text-ink tracking-wide mb-3"
           >
             Target:{" "}
-            <Text className="font-bold text-neutral-800 capitalize">
+            <Text className="font-bold text-ink capitalize">
               {item?.target}
             </Text>
           </Text>
 
           <Text
             style={{ fontSize: hp(3) }}
-            className="font-semibold text-neutral-800 tracking-wide mb-3"
+            className="font-semibold text-ink tracking-wide mb-3"
           >
             Instructions
           </Text>
@@ -89,7 +90,7 @@ export default function exerciseDetails() {
               <Text
                 key={idx}
                 style={{ fontSize: hp(2) }}
-                className="text-neutral-800 mb-2"
+                className="text-ink mb-2"
               >
                 {instruction}
                 {idx !== instructions.length - 1 ? "." : ""}

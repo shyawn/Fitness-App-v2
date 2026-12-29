@@ -1,14 +1,13 @@
+import { themed, useColors } from "@/constants/theme";
 import {
   View,
-  Text,
-  StyleSheet,
-  TextInput,
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
   TouchableOpacity,
 } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BackIcon from "@/components/common/BackIcon";
@@ -21,6 +20,8 @@ import { useRouter } from "expo-router";
 import { updateStepGoal } from "@/store/profile/profileSlice";
 
 export default function EditStepGoal() {
+  const colors = useColors();
+  const styles = useStyles();
   const { stepGoal } = useSelector((state: RootState) => state.profile);
   const [isFocus, setIsFocus] = useState(false);
   const [adjustedStep, setAdjustedStep] = useState(stepGoal.toString());
@@ -50,20 +51,20 @@ export default function EditStepGoal() {
                 Edit Step Goal
               </Text>
 
-              <View className="border-[1px] border-[#D7D7D7] py-3 px-6 rounded-xl my-8 flex flex-row justify-between">
+              <View className="border-[1px] border-line py-3 px-6 rounded-xl my-8 flex flex-row justify-between">
                 <CircularProgress
                   size={80}
                   width={4}
                   fill={50}
-                  tintColor="#404040"
-                  backgroundColor="#e3e3e3"
+                  tintColor={colors.ink}
+                  backgroundColor={colors.line}
                 >
                   {() => (
                     <View
-                      className="bg-[#f3f1f1]"
+                      className="bg-raised"
                       style={styles.stepsContainer}
                     >
-                      <Ionicons name="footsteps" color="#404040" size={24} />
+                      <Ionicons name="footsteps" color={colors.ink} size={24} />
                     </View>
                   )}
                 </CircularProgress>
@@ -79,7 +80,7 @@ export default function EditStepGoal() {
               <View
                 style={[
                   styles.inputContainer,
-                  isFocus && { borderColor: "#404040", borderWidth: 1.5 },
+                  isFocus && { borderColor: colors.accentInk, borderWidth: 1.5 },
                 ]}
               >
                 <Text style={[Typography.smallBody, styles.inputDescription]}>
@@ -87,7 +88,6 @@ export default function EditStepGoal() {
                 </Text>
                 <TextInput
                   placeholder={stepGoal.toString()}
-                  placeholderTextColor="#999"
                   value={adjustedStep}
                   keyboardType="decimal-pad"
                   onChangeText={(text) => setAdjustedStep(text)}
@@ -100,7 +100,7 @@ export default function EditStepGoal() {
 
             <View className="flex flex-row justify-between gap-6 my-4">
               <TouchableOpacity
-                className="rounded-full border border-[#404040] w-[47%] py-5 flex items-center justify-center"
+                className="rounded-full border border-faint w-[47%] py-5 flex items-center justify-center"
                 onPress={() => setAdjustedStep(stepGoal.toString())}
               >
                 <Text style={[Typography.largeBody, styles.revertText]}>
@@ -111,8 +111,8 @@ export default function EditStepGoal() {
               <TouchableOpacity
                 className={`rounded-full ${
                   notChanged || adjustedStep === ""
-                    ? "bg-[#D7D7D7]"
-                    : "bg-[#404040]"
+                    ? "bg-raised"
+                    : "bg-accent"
                 } w-[47%] py-5 flex items-center justify-center`}
                 disabled={notChanged || adjustedStep === ""}
                 onPress={handleSave}
@@ -129,19 +129,19 @@ export default function EditStepGoal() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   header: {
     marginTop: 100,
     fontWeight: 600,
   },
   buttonText: {
     fontWeight: 600,
-    color: "white",
+    color: c.card,
   },
   stepsContainer: {
     borderRadius: 100,
     padding: 12,
-    backgroundColor: "#f3f1f1",
+    backgroundColor: c.raised,
   },
   subheader: {
     fontSize: 18,
@@ -149,22 +149,22 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   description: {
-    color: "#999",
+    color: c.muted,
     fontWeight: 500,
   },
   inputContainer: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     padding: 10,
     paddingBottom: 0,
   },
   inputDescription: {
     marginLeft: 4,
-    color: "#7a7979",
+    color: c.muted,
     fontWeight: 600,
   },
   revertText: {
     fontWeight: 600,
   },
-});
+}));

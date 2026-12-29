@@ -1,32 +1,14 @@
 import React from "react";
-import { View, Text } from "react-native";
-import { heightPercentageToDP as hp } from "react-native-responsive-screen";
-import ProfileIcon from "./common/ProfileIcon";
-import { useRouter } from "expo-router";
+import { View } from "react-native";
+import { Typography } from "@/constants/typography";
+import { Text } from "./common/AppText";
 
-const ProfileNav = () => {
-  const router = useRouter();
-
-  return (
-    <View className="flex-row justify-between items-center px-6 mt-6">
-      <View className="flex flex-row gap-2">
-        <Text
-          style={{ fontSize: hp(3.5) }}
-          className="font-bold tracking-wider text-neutral-700"
-        >
-          READY TO
-        </Text>
-        <Text
-          style={{ fontSize: hp(3.5) }}
-          className="font-bold tracking-wider text-rose-500"
-        >
-          WORKOUT
-        </Text>
-      </View>
-
-      <ProfileIcon onPress={() => router.push("/(stack)/profile")} />
-    </View>
-  );
-};
+const ProfileNav = () => (
+  <View className="px-6 mt-6 pb-3">
+    <Text style={Typography.header} className="font-bold">
+      Ready to <Text className="text-accent-ink">workout</Text>
+    </Text>
+  </View>
+);
 
 export default ProfileNav;

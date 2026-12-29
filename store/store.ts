@@ -15,7 +15,8 @@ import {
   // REHYDRATE,
 } from "redux-persist";
 import workoutReducer from "./workoutPlan/workoutSlice";
-import scheduleReducer from "./schedule/scheduleSlice";
+import settingsReducer from "./settings/settingsSlice";
+import calendarReducer from "./calendar/calendarSlice";
 import macrosReducer from "./macros/macroSlice";
 import hydrationReducer from "./hydration/hydrationSlice";
 import profileReducer from "./profile/profileSlice";
@@ -28,12 +29,13 @@ import { restoreBackup } from "./restore";
 
 const appReducer = combineReducers({
   workout: workoutReducer,
-  schedule: scheduleReducer,
+  calendar: calendarReducer,
   macros: macrosReducer,
   hydration: hydrationReducer,
   profile: profileReducer,
   reset: resetReducer,
   restTimer: restTimerReducer,
+  settings: settingsReducer,
   // Saved under its own key: it only ever grows, and this way it isn't
   // rewritten on every change elsewhere in the app.
   history: persistReducer(
@@ -60,8 +62,8 @@ const rootReducer = (
 const persistConfig = {
   key: "root",
   storage: AsyncStorage,
-  // schedule (the selected day) isn't saved, so the app always opens on today.
-  blacklist: ["restTimer", "history", "daily", "schedule"],
+  // calendar (the selected day) isn't saved, so the app always opens on today.
+  blacklist: ["restTimer", "history", "daily", "calendar"],
   // version: 1,
   // storage: reduxStorage,
   // timeout: 0,

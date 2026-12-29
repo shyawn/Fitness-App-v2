@@ -1,156 +1,190 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  View,
-  Text,
-  TouchableWithoutFeedback,
+  ScrollView,
   TouchableOpacity,
+  useWindowDimensions,
+  View,
 } from "react-native";
-import React, { useCallback, useMemo, useRef } from "react";
-import { StyleSheet } from "react-native";
-import { widthPercentageToDP as wp } from "react-native-responsive-screen";
-import moment from "moment";
-import Swiper from "react-native-swiper";
+import { addDays, format, parseISO } from "date-fns";
+import { useIsFocused } from "@react-navigation/native";
 import { useRouter } from "expo-router";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import { useDispatch, useSelector } from "react-redux";
+import { themed, useColors } from "@/constants/theme";
 import { RootState } from "@/store/store";
-import { setSelectedDay } from "@/store/schedule/scheduleSlice";
+import { selectDay, showWeek } from "@/store/calendar/calendarSlice";
+import { weekOf, weeksUntil } from "@/utils/calendar";
+import { toDateKey } from "@/utils/daily";
+import { Text } from "./common/AppText";
 
-interface DateItem {
-  weekday: string;
-  date: Date;
-}
+const HEIGHT = 80;
 
+// Each day shows a tick once a set was done, a dumbbell if the plan has
+// exercises that day, or a moon for rest.
 export default function ScheduleSwiper({ workout }: { workout: boolean }) {
-  const swiper = useRef<Swiper | null>(null);
   const router = useRouter();
-
-  const selectedDay = useSelector((state: RootState) => state.schedule);
-
-  // TODO: set week to be global
-
-  // const weekOffset = useSelector((state: RootState) => state.week);
-  const weekOffset = 0;
   const dispatch = useDispatch();
+  const colors = useColors();
+  const styles = useStyles();
+  const { width } = useWindowDimensions();
 
-  const today = moment().startOf("day");
+  const { selectedDay, week } = useSelector(
+    (state: RootState) => state.calendar,
+  );
+  const workoutList = useSelector((state: RootState) => state.workout);
+  const entries = useSelector((state: RootState) => state.history.entries);
 
-  const weeks = useMemo(() => {
-    const baseWeek = moment().add(weekOffset, "weeks").startOf("week");
-    const baseWeekEnd = moment(baseWeek).endOf("week");
-
-    // previous week always allowed
-    const offsets = [-1, 0];
-
-    // next week only if baseWeek fully in past
-    if (today.isAfter(baseWeekEnd)) offsets.push(1);
-
-    return offsets.map((adj) =>
-      Array.from({ length: 7 }).map((_, i) => ({
-        weekday: moment(baseWeek).add(adj, "week").add(i, "day").format("ddd"),
-        date: moment(baseWeek).add(adj, "week").add(i, "day").toDate(),
-      }))
-    );
-  }, [weekOffset, today]);
-
-  const renderDay = useCallback(
-    (item: DateItem, idx: number) => {
-      const isActive = moment(item.date).isSame(moment(selectedDay), "day");
-      const current = moment(item.date).isSame(today, "day");
-      const isFutureDate = moment(item.date).isAfter(today, "day");
-
-      return (
-        <TouchableWithoutFeedback
-          key={idx}
-          disabled={isFutureDate}
-          onPress={() => dispatch(setSelectedDay(item.date.toISOString()))}
-        >
-          <View
-            style={[
-              styles.item,
-              isActive && styles.activeItem,
-              current && !isActive && styles.currentItem,
-              isFutureDate && styles.futureItem,
-            ]}
-          >
-            <Text
-              style={[
-                styles.itemWeekday,
-                (isActive || (current && !isActive)) && styles.activeText,
-              ]}
-            >
-              {item.weekday}
-            </Text>
-            <View
-              style={[
-                styles.circle,
-                current && styles.activeCircle,
-                isFutureDate && styles.futureCircle,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.itemDate,
-                  (isActive || (current && !isActive)) && styles.activeText,
-                ]}
-              >
-                {item.date.getDate() < 10 && "0"}
-                {item.date.getDate()}
-              </Text>
-            </View>
-          </View>
-        </TouchableWithoutFeedback>
-      );
-    },
-    [selectedDay, today]
+  const planned = useMemo(
+    () => new Set(workoutList.map((item) => item.day)),
+    [workoutList],
+  );
+  const trained = useMemo(
+    () => new Set(entries.map((entry) => entry.date)),
+    [entries],
   );
 
-  // TODO: allow > 1 past weeks to be viewed
-  const handleIndexChange = (index: number) => {
-    // if (index === 1) return;
-    // const delta = index - 1;
-    // const nextWeek = weekOffset + delta;
-    // dispatch(setWeek(nextWeek));
-    // setTimeout(() => swiper.current?.scrollTo(1, false), 50);
+  const today = toDateKey(new Date());
+  const weeks = useMemo(
+    () => weeksUntil(today, [...trained]),
+    [today, trained],
+  );
+  const index = Math.max(0, weeks.indexOf(week));
+
+  // Home and My Plan each have a strip. The one being swiped sets the week, and
+  // the other follows: at once, and again when it's opened, as a hidden screen
+  // can lose its scroll position.
+  const list = useRef<ScrollView>(null);
+  const [start] = useState({ x: index * width, y: 0 });
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    list.current?.scrollTo({ x: index * width, animated: false });
+  }, [index, width, weeks.length, isFocused]);
+
+  const isThisWeek = week === weekOf(today);
+  const monthOf =
+    weekOf(selectedDay) === week
+      ? parseISO(selectedDay)
+      : addDays(parseISO(week), 3);
+
+  const renderDay = (date: Date) => {
+    const key = toDateKey(date);
+    const isSelected = key === selectedDay;
+    const status = trained.has(key)
+      ? ({ icon: "checkmark-circle", label: "workout done" } as const)
+      : planned.has(format(date, "EEEE"))
+        ? ({ icon: "barbell", label: "workout day" } as const)
+        : ({ icon: "moon", label: "rest day" } as const);
+    const colour = isSelected
+      ? colors.onAccent
+      : key === today
+        ? colors.ink
+        : colors.muted;
+
+    return (
+      <TouchableOpacity
+        key={key}
+        accessibilityRole="button"
+        accessibilityLabel={`${format(date, "EEEE d MMMM")}, ${status.label}`}
+        accessibilityState={{ selected: isSelected }}
+        disabled={key > today}
+        onPress={() => dispatch(selectDay(key))}
+        activeOpacity={0.7}
+        style={[
+          styles.day,
+          key === today && styles.today,
+          isSelected && styles.selected,
+          key > today && styles.future,
+        ]}
+      >
+        <Text className="text-[11px] font-medium" style={{ color: colour }}>
+          {format(date, "EEE")}
+        </Text>
+        <Text
+          className="text-[20px] font-black tracking-wide"
+          style={{ color: colour }}
+        >
+          {format(date, "d")}
+        </Text>
+        <Ionicons
+          name={status.icon}
+          size={12}
+          color={trained.has(key) && !isSelected ? colors.accentInk : colour}
+        />
+      </TouchableOpacity>
+    );
   };
 
   return (
     <>
-      <View style={{ height: 74 }}>
-        <Swiper
-          index={1}
-          ref={swiper}
-          containerStyle={{ height: 74 }}
-          showsPagination={false}
-          loop={false}
-          onIndexChanged={handleIndexChange}
+      <View className="px-6 h-8 mb-2 flex-row items-center justify-between">
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Open calendar"
+          hitSlop={10}
+          className="flex-row items-center gap-1"
+          onPress={() => router.push("/calendar")}
         >
-          {weeks.map((dates, index) => (
-            <View
-              key={index}
-              style={[
-                styles.itemRow,
-                { width: wp(100), paddingHorizontal: 16 },
-              ]}
-              className="flex flex-row items-start justify-between"
+          <Text className="text-[16px] font-semibold">
+            {format(monthOf, "MMMM yyyy")}
+          </Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.accentInk} />
+        </TouchableOpacity>
+
+        {(!isThisWeek || selectedDay !== today) && (
+          <Animated.View entering={FadeIn} exiting={FadeOut}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              hitSlop={8}
+              className="bg-accent-soft rounded-full px-3 py-1"
+              onPress={() => dispatch(selectDay(today))}
             >
-              {dates.map((item, idx) => renderDay(item, idx))}
-            </View>
-          ))}
-        </Swiper>
+              <Text className="text-[13px] font-semibold text-accent-ink">
+                Today
+              </Text>
+            </TouchableOpacity>
+          </Animated.View>
+        )}
       </View>
 
+      <ScrollView
+        ref={list}
+        style={styles.strip}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        contentOffset={start}
+        onMomentumScrollEnd={({ nativeEvent }) => {
+          const shown = weeks[Math.round(nativeEvent.contentOffset.x / width)];
+          if (shown && shown !== week) dispatch(showWeek(shown));
+        }}
+      >
+        {/* Every week has its place, but only those near the shown one are
+            drawn. A FlatList does this too, but stays blank when it's moved
+            while its screen is hidden. */}
+        {weeks.map((item, idx) => (
+          <View key={item} style={[styles.week, { width }]}>
+            {Math.abs(idx - index) <= 2 &&
+              Array.from({ length: 7 }, (_, day) =>
+                renderDay(addDays(parseISO(item), day)),
+              )}
+          </View>
+        ))}
+      </ScrollView>
+
       {workout && (
-        <View className="px-6 mb-3 flex flex-row items-center justify-between">
-          <Text className="text-gray-500" style={styles.contentText}>
-            {new Date(selectedDay).toDateString()}
+        <View className="px-6 mb-3 flex-row items-center justify-between">
+          <Text className="text-[16px] font-semibold text-muted">
+            {format(parseISO(selectedDay), "EEEE, d MMMM")}
           </Text>
 
           <TouchableOpacity
-            onPress={() => router.push({ pathname: "/editWorkout" })}
-            className="w-[30px] h-[30px] p-1 border border-1 rounded-full items-center justify-center"
-            style={styles.addWorkout}
+            accessibilityLabel="Add exercise"
+            hitSlop={8}
+            onPress={() => router.push("/editWorkout")}
+            className="w-8 h-8 rounded-full bg-card border border-line items-center justify-center"
           >
-            <Ionicons name="add" size={wp(5)} color="#6b7280" />
+            <Ionicons name="add" size={20} color={colors.accentInk} />
           </TouchableOpacity>
         </View>
       )}
@@ -158,74 +192,36 @@ export default function ScheduleSwiper({ workout }: { workout: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
-  itemRow: {
+const useStyles = themed((c) => ({
+  strip: {
+    height: HEIGHT,
+    flexGrow: 0,
+    marginBottom: 14,
+  },
+  week: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
+    paddingHorizontal: 16,
   },
-  contentText: {
-    fontSize: 17,
-    fontWeight: 600,
-  },
-  item: {
+  day: {
     flex: 1,
-    height: 56,
+    height: HEIGHT,
     marginHorizontal: 3,
-    paddingVertical: 6,
-    paddingHorizontal: 4,
-    borderWidth: 1,
-    borderColor: "#e3e3e3",
-    backgroundColor: "#fff",
-    borderRadius: 8,
-    alignItems: "center",
-    flexDirection: "column",
-  },
-  itemWeekday: {
-    fontSize: 12,
-    fontWeight: 500,
-    color: "#737373",
-    marginBottom: 1,
-  },
-  itemDate: {
-    fontSize: 12,
-    fontWeight: 600,
-    color: "#737373",
-  },
-  circle: {
-    marginTop: 4,
-    borderWidth: 1,
-    width: 24,
-    height: 24,
-    borderRadius: 100,
-    borderColor: "#999",
-    borderStyle: "dotted",
-    display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    gap: 2,
+    borderWidth: 1,
+    borderColor: c.line,
+    borderRadius: 14,
+    backgroundColor: c.card,
   },
-  activeCircle: {
-    borderColor: "white",
-    borderStyle: "solid",
+  today: {
+    borderColor: c.accentInk,
   },
-  futureCircle: {
-    borderStyle: "solid",
-    borderColor: "#c1c1c1",
+  selected: {
+    backgroundColor: c.accent,
+    borderColor: c.accent,
   },
-  activeItem: {
-    backgroundColor: "#404040",
-    borderColor: "#404040",
+  future: {
+    backgroundColor: "transparent",
   },
-  currentItem: {
-    backgroundColor: "#7a7979",
-  },
-  futureItem: {
-    backgroundColor: "#e3e3e3",
-  },
-  activeText: {
-    color: "#fff",
-  },
-  addWorkout: {
-    borderColor: "#6b7280",
-  },
-});
+}));

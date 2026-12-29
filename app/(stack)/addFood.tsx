@@ -1,14 +1,13 @@
+import { themed } from "@/constants/theme";
 import React, { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -31,6 +30,7 @@ const FIELDS = [
 type Amounts = Record<(typeof FIELDS)[number]["key"], string>;
 
 export default function AddFood() {
+  const styles = useStyles();
   const router = useRouter();
   const dispatch = useDispatch();
   const params = useLocalSearchParams();
@@ -91,7 +91,6 @@ export default function AddFood() {
             <TextInput
               style={styles.input}
               placeholder="e.g. Chicken rice"
-              placeholderTextColor="#999"
               value={name}
               onChangeText={setName}
             />
@@ -103,7 +102,6 @@ export default function AddFood() {
                   style={styles.input}
                   accessibilityLabel={label}
                   placeholder="0"
-                  placeholderTextColor="#999"
                   keyboardType="decimal-pad"
                   value={amounts[key]}
                   onChangeText={(text) => {
@@ -119,7 +117,7 @@ export default function AddFood() {
               <BaseButton text="Save" disabled={!canSave} onPress={handleSave} />
               {existing && (
                 <TouchableOpacity className="py-3" onPress={handleDelete}>
-                  <Text className="text-center text-rose-600 font-semibold">
+                  <Text className="text-center text-danger font-semibold">
                     Delete food
                   </Text>
                 </TouchableOpacity>
@@ -132,7 +130,7 @@ export default function AddFood() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   header: {
     marginTop: 24,
     fontWeight: 600,
@@ -143,11 +141,11 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   input: {
-    backgroundColor: "white",
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     borderRadius: 8,
     padding: 12,
-    color: "#404040",
+    color: c.ink,
   },
-});
+}));

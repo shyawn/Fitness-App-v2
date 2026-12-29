@@ -1,4 +1,6 @@
-import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
+import { themed, useColors } from "@/constants/theme";
+import { View, TouchableOpacity, ScrollView } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -6,12 +8,15 @@ import { Typography } from "@/constants/typography";
 import { formatJoinDate } from "@/utils";
 import { profileSettings } from "@/constants";
 import * as Application from "expo-application";
+import { TAB_BAR_SPACE } from "@/components/common/TabBar";
 import { useRouter } from "expo-router";
 import { parseISO } from "date-fns";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 
 export default function Profile() {
+  const colors = useColors();
+  const styles = useStyles();
   const router = useRouter();
   const { username } = useSelector((state: RootState) => state.profile);
 
@@ -24,13 +29,16 @@ export default function Profile() {
 
   return (
     <SafeAreaView className="flex flex-1">
-      <ScrollView className="flex-1">
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
+      >
         {/* header */}
         <View className="px-6 pt-8 pb-6">
           <Text className="font-bold" style={Typography.header}>
             Profile
           </Text>
-          <Text className="text-lg text-gray-600 mt-1">
+          <Text className="text-lg text-muted mt-1">
             Manage your account and stats
           </Text>
         </View>
@@ -41,16 +49,16 @@ export default function Profile() {
           activeOpacity={0.8}
           onPress={() => router.push("/editUsername")}
         >
-          <View className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <View className="bg-card rounded-2xl p-6 border border-line">
             <View className="flex-row items-center">
-              <View className="w-16 h-16 bg-[#999] rounded-full items-center justify-center mr-4">
-                <Ionicons name="person-sharp" size={28} color="#fff" />
+              <View className="w-16 h-16 bg-raised rounded-full items-center justify-center mr-4">
+                <Ionicons name="person-sharp" size={28} color={colors.accentInk} />
               </View>
               <View className="flex-1">
-                <Text className="text-xl font-semibold text-gray-900">
+                <Text className="text-xl font-semibold text-ink">
                   {username !== "" ? username : "User"}
                 </Text>
-                <Text className="text-sm text-gray-500 mt-1">
+                <Text className="text-sm text-muted mt-1">
                   {firstDate
                     ? `Training since ${formatJoinDate(parseISO(firstDate))}`
                     : "Tap to edit your name"}
@@ -62,7 +70,7 @@ export default function Profile() {
 
         {groups.map((items) => (
           <View key={items[0].title} className="px-6 mb-6">
-            <View className="bg-[#f8f8f8] rounded-2xl shadow-md border border-gray-100 p-4">
+            <View className="bg-card rounded-2xl border border-line p-4">
               {items.map((item, idx) => (
                 <View
                   key={item.title}
@@ -85,7 +93,7 @@ export default function Profile() {
                   >
                     <View className="flex-row items-center">
                       <View style={[styles.iconContainer]}>
-                        <Ionicons name={item.icon} size={20} color="#404040" />
+                        <Ionicons name={item.icon} size={20} color={colors.ink} />
                       </View>
                       <Text className="font-medium" style={Typography.body}>
                         {item.title}
@@ -94,7 +102,7 @@ export default function Profile() {
                     <Ionicons
                       name="chevron-forward"
                       size={16}
-                      color="#6B7280"
+                      color={colors.muted}
                     />
                   </TouchableOpacity>
                 </View>
@@ -111,11 +119,11 @@ export default function Profile() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   settingsContainer: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderColor: "#c1c1c1",
+    borderColor: c.line,
   },
   buttonContainer: {
     flexDirection: "row",
@@ -132,4 +140,4 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginBottom: 20,
   },
-});
+}));

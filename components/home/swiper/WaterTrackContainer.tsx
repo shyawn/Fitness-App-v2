@@ -1,13 +1,18 @@
+import { themed, useColors } from "@/constants/theme";
 import { useBottomSheet } from "@/components/common/BottomSheetComp";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React from "react";
-import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text } from "@/components/common/AppText";
+import { Typography } from "@/constants/typography";
 import SelectWaterContent from "./SelectWaterContent";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { addWater } from "@/store/daily/dailySlice";
 
 const WaterTrackContainer = ({ date }: { date: string }) => {
+  const colors = useColors();
+  const styles = useStyles();
   const { expandSheet, closeSheet, setContentPanning } = useBottomSheet();
   const handleSelectWater = () => {
     expandSheet(
@@ -28,11 +33,11 @@ const WaterTrackContainer = ({ date }: { date: string }) => {
     <View style={styles.container}>
       <View style={styles.innerContainer}>
         <View style={styles.waterContainer}>
-          <Ionicons name="cafe" color="#6796d6" size={30} />
+          <Ionicons name="cafe" color={colors.water} size={30} />
         </View>
 
         <View style={styles.waterAmtContainer}>
-          <Text style={styles.text}>Water</Text>
+          <Text style={[Typography.largeBody, styles.title]}>Water</Text>
 
           <View style={[styles.innerContainer, styles.waterAmtInnerContainer]}>
             <Text style={[styles.text, styles.waterAmtText]}>
@@ -40,7 +45,7 @@ const WaterTrackContainer = ({ date }: { date: string }) => {
             </Text>
 
             <TouchableOpacity onPress={handleSelectWater}>
-              <Ionicons name="settings-outline" color="#999" size={16} />
+              <Ionicons name="settings-outline" color={colors.muted} size={16} />
             </TouchableOpacity>
           </View>
         </View>
@@ -52,32 +57,33 @@ const WaterTrackContainer = ({ date }: { date: string }) => {
           accessibilityLabel="Less water"
           onPress={() => handlePress(false)}
         >
-          <Ionicons name="remove-outline" size={20} />
+          <Ionicons name="remove" color={colors.ink} size={22} />
         </TouchableOpacity>
 
         <TouchableOpacity
+          style={styles.plus}
           accessibilityLabel="More water"
           onPress={() => handlePress(true)}
         >
-          <Ionicons name="add-circle" color="#404040" size={34} />
+          <Ionicons name="add" color={colors.card} size={22} />
         </TouchableOpacity>
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   container: {
     display: "flex",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "white",
+    backgroundColor: c.card,
     marginTop: 16,
     padding: 8,
-    borderRadius: 14,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#e6e6e6",
+    borderColor: c.line,
   },
   innerContainer: {
     display: "flex",
@@ -90,7 +96,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 12,
     borderRadius: 16,
-    backgroundColor: "#f7f2f2",
+    backgroundColor: `${c.water}24`,
   },
   waterAmtContainer: {
     marginVertical: 2,
@@ -99,10 +105,13 @@ const styles = StyleSheet.create({
   waterAmtInnerContainer: {
     marginVertical: 5,
   },
+  title: {
+    fontWeight: 600,
+  },
   text: {
     fontSize: 13,
     fontWeight: 500,
-    color: "#404040",
+    color: c.ink,
   },
   waterAmtText: {
     fontSize: 15,
@@ -111,18 +120,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    marginRight: 14,
+    marginRight: 8,
   },
   minus: {
-    width: 28,
-    height: 28,
-    borderRadius: 100,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#404040",
-    display: "flex",
+    borderColor: c.ink,
     alignItems: "center",
     justifyContent: "center",
   },
-});
+  // Same size and place as the Food card's plus.
+  plus: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: c.ink,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+}));
 
 export default WaterTrackContainer;

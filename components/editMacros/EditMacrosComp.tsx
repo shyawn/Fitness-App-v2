@@ -1,4 +1,6 @@
-import { View, Text, StyleSheet, TextInput } from "react-native";
+import { themed, useColors } from "@/constants/theme";
+import { View } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import React, { useState } from "react";
 import { Typography } from "@/constants/typography";
 import Ionicons from "@react-native-vector-icons/ionicons";
@@ -15,6 +17,8 @@ export default function EditMacrosComp({
   goal,
   setGoal,
 }: EditMacrosCompProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const [isFocus, setIsFocus] = useState(false);
 
   const macroIcon =
@@ -28,12 +32,12 @@ export default function EditMacrosComp({
 
   const macroColor =
     macroType.toLowerCase() === "calories"
-      ? "#404040"
+      ? colors.accentInk
       : macroType.toLowerCase() === "protein"
-        ? "#d96666"
+        ? colors.protein
         : macroType.toLowerCase() === "carbs"
-          ? "#db9d48"
-          : "#6796d6";
+          ? colors.carbs
+          : colors.fats;
 
   return (
     <View className="flex flex-row justify-between items-center gap-5">
@@ -42,7 +46,7 @@ export default function EditMacrosComp({
         width={4}
         fill={50}
         tintColor={macroColor}
-        backgroundColor="#e3e3e3"
+        backgroundColor={colors.line}
       >
         {() => (
           <View style={styles.iconContainer}>
@@ -52,7 +56,7 @@ export default function EditMacrosComp({
       </CircularProgress>
 
       <View
-        className={`flex-grow justify-center p-3 pl-4 pb-1 bg-[#f8f8f8] rounded-xl border-[${isFocus ? "1" : "0.5"}px] border-[${isFocus ? "#404040" : "#D7D7D7"}]`}
+        className={`flex-grow justify-center p-3 pl-4 pb-1 bg-card rounded-xl border ${isFocus ? "border-accent-ink" : "border-line"}`}
       >
         <Text style={[Typography.smallBody, styles.description]}>
           {macroType} goal
@@ -61,7 +65,6 @@ export default function EditMacrosComp({
         <TextInput
           style={styles.textInput}
           placeholder={goal.toString() ?? "0"}
-          placeholderTextColor="#999"
           value={goal.toString()}
           keyboardType="number-pad"
           onChangeText={(text) => {
@@ -75,18 +78,18 @@ export default function EditMacrosComp({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   iconContainer: {
     padding: 6,
     borderRadius: 20,
-    backgroundColor: "#f7f2f2",
+    backgroundColor: c.raised,
   },
   description: {
     fontWeight: 500,
-    color: "#999",
+    color: c.muted,
     marginLeft: 4,
   },
   textInput: {
-    color: "#404040",
+    color: c.ink,
   },
-});
+}));

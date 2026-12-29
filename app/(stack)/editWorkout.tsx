@@ -1,17 +1,16 @@
+import { themed, useColors } from "@/constants/theme";
 import BackIcon from "@/components/common/BackIcon";
 import React, { useRef, useState } from "react";
 import {
   View,
-  Text,
-  TextInput,
   TouchableWithoutFeedback,
   TouchableOpacity,
-  StyleSheet,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   Keyboard,
 } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import {
   useNavigation,
   usePreventRemove,
@@ -49,6 +48,8 @@ const emptyWorkout: Workout = {
 };
 
 const editWorkout = () => {
+  const colors = useColors();
+  const styles = useStyles();
   const [showDropdown, setShowDropdown] = useState(false);
   const [error, setError] = useState("");
   const params = useLocalSearchParams();
@@ -233,7 +234,7 @@ const editWorkout = () => {
 
             <Text
               style={{ fontSize: hp(4) }}
-              className="px-6 mt-20 font-semibold text-neutral-700"
+              className="px-6 mt-20 font-semibold text-ink"
             >
               Workout
             </Text>
@@ -258,7 +259,7 @@ const editWorkout = () => {
             <View style={styles.divider} />
 
             <View className="px-6 mb-4">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Rest Timer
               </Text>
               <WorkoutInput
@@ -279,18 +280,18 @@ const editWorkout = () => {
             <View style={styles.divider} />
 
             <View className="px-6 mb-4">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Superset
               </Text>
               <TouchableOpacity
-                className="w-full p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
+                className="w-full p-3 rounded-lg border-[1px] border-line bg-card"
                 style={workout.day === "" && { opacity: 0.5 }}
                 disabled={workout.day === ""}
                 onPress={handleSelectSupersetPress}
               >
                 <Text
                   className="capitalize"
-                  style={!supersetPartner && { color: "#999" }}
+                  style={!supersetPartner && { color: colors.muted }}
                 >
                   {workout.day === ""
                     ? "Select a day first"
@@ -304,13 +305,12 @@ const editWorkout = () => {
             <View style={styles.divider} />
 
             <View className="px-6 mb-4">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Swap Exercise
               </Text>
               <TextInput
-                className="w-full p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
+                className="w-full p-3 rounded-lg border-[1px] border-line bg-card"
                 placeholder="Exercise to do instead, e.g. Leg Press"
-                placeholderTextColor="#999"
                 value={workout.swap?.name ?? ""}
                 onChangeText={handleSwapName}
               />
@@ -319,13 +319,12 @@ const editWorkout = () => {
             <View style={styles.divider} />
 
             <View className="px-6 mb-4">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Target
               </Text>
               <TextInput
-                className="w-full p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
+                className="w-full p-3 rounded-lg border-[1px] border-line bg-card"
                 placeholder="e.g. 3 x 8-12, next 12/10/8 at 20 kg"
-                placeholderTextColor="#999"
                 value={workout.target ?? ""}
                 onChangeText={(text) =>
                   setWorkout({ ...workout, target: text || undefined })
@@ -336,13 +335,12 @@ const editWorkout = () => {
             <View style={styles.divider} />
 
             <View className="px-6">
-              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+              <Text className="mb-2 font-semibold text-[18px] text-muted">
                 Remarks
               </Text>
               <TextInput
                 style={styles.textarea}
                 placeholder="Enter remarks here"
-                placeholderTextColor="#999"
                 multiline={true}
                 value={workout.remarks}
                 onChangeText={(text) =>
@@ -372,21 +370,21 @@ const editWorkout = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   divider: {
     height: 6,
-    backgroundColor: "#e4e3e3",
+    backgroundColor: c.line,
     marginVertical: hp(3),
   },
   textarea: {
     height: 100,
-    backgroundColor: "white",
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     borderRadius: 8,
     padding: 12,
     textAlignVertical: "top",
   },
-});
+}));
 
 export default editWorkout;

@@ -1,5 +1,7 @@
+import { useColors } from "@/constants/theme";
 import React from "react";
-import { TextInput, View, Text } from "react-native";
+import { View } from "react-native";
+import { TextInput, Text } from "@/components/common/AppText";
 
 interface WorkoutInputProps {
   value: string;
@@ -20,6 +22,7 @@ const WorkoutInput = ({
   style,
   onChangeText,
 }: WorkoutInputProps) => {
+  const colors = useColors();
   const handleChangeText = (text: string, isWholeNumber: boolean) => {
     if (text === "") {
       onChangeText(text);
@@ -37,22 +40,21 @@ const WorkoutInput = ({
       style={[
         {
           borderBottomWidth: 1,
-          borderColor: "#A9A9A9",
+          borderColor: colors.faint,
         },
-        error && { borderColor: "red" },
+        error && { borderColor: colors.danger },
         style,
       ]}
     >
       <TextInput
         placeholder={placeholder}
-        placeholderTextColor="#999"
         value={value}
         keyboardType="decimal-pad"
         onChangeText={(text) => handleChangeText(text, isWholeNumber)}
       />
 
       {!!rightLabel && !!value && (
-        <Text className="absolute bottom-[11px] right-0 font-semibold text-[#999]">
+        <Text className="absolute bottom-[11px] right-0 font-semibold text-muted">
           {rightLabel}
         </Text>
       )}

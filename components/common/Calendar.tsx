@@ -1,5 +1,7 @@
+import { themed, useColors } from "@/constants/theme";
 import React, { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/common/AppText";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import {
   addMonths,
@@ -16,12 +18,29 @@ interface CalendarProps {
   value: string; // yyyy-MM-dd
   min?: string; // earlier days can't be picked
   max: string; // later days can't be picked
-  marked: Set<string>; // days shown with a dot
+  marked: Set<string>; // days shown filled in, for a workout done
   onSelect: (date: string) => void;
+  initialMonth?: string; // yyyy-MM, or the month of value
+  onMonthChange?: (month: string) => void;
 }
 
-const Calendar = ({ value, min = "", max, marked, onSelect }: CalendarProps) => {
-  const [month, setMonth] = useState(() => startOfMonth(parseISO(value)));
+const Calendar = ({
+  value,
+  min = "",
+  max,
+  marked,
+  onSelect,
+  initialMonth = value,
+  onMonthChange,
+}: CalendarProps) => {
+  const colors = useColors();
+  const styles = useStyles();
+  const [month, setMonth] = useState(() => startOfMonth(parseISO(initialMonth)));
+  const changeMonth = (step: number) => {
+    const next = addMonths(month, step);
+    setMonth(next);
+    onMonthChange?.(format(next, "yyyy-MM"));
+  };
   const isFirstMonth = format(month, "yyyy-MM") <= min.slice(0, 7);
   const isLastMonth = format(month, "yyyy-MM") >= max.slice(0, 7);
 
@@ -32,12 +51,12 @@ const Calendar = ({ value, min = "", max, marked, onSelect }: CalendarProps) => 
           accessibilityLabel="Previous month"
           hitSlop={12}
           disabled={isFirstMonth}
-          onPress={() => setMonth((prev) => addMonths(prev, -1))}
+          onPress={() => changeMonth(-1)}
         >
           <Ionicons
             name="chevron-back"
             size={20}
-            color={isFirstMonth ? "#D7D7D7" : "#404040"}
+            color={isFirstMonth ? colors.line : colors.accentInk}
           />
         </TouchableOpacity>
         <Text style={[Typography.largeBody, styles.month]}>
@@ -47,12 +66,12 @@ const Calendar = ({ value, min = "", max, marked, onSelect }: CalendarProps) => 
           accessibilityLabel="Next month"
           hitSlop={12}
           disabled={isLastMonth}
-          onPress={() => setMonth((prev) => addMonths(prev, 1))}
+          onPress={() => changeMonth(1)}
         >
           <Ionicons
             name="chevron-forward"
             size={20}
-            color={isLastMonth ? "#D7D7D7" : "#404040"}
+            color={isLastMonth ? colors.line : colors.accentInk}
           />
         </TouchableOpacity>
       </View>
@@ -70,26 +89,34 @@ const Calendar = ({ value, min = "", max, marked, onSelect }: CalendarProps) => 
           const date = format(setDate(month, idx + 1), "yyyy-MM-dd");
           const isSelected = date === value;
           const isDisabled = date < min || date > max;
+          const isMarked = marked.has(date);
           return (
             <TouchableOpacity
               key={date}
-              accessibilityLabel={date}
+              accessibilityLabel={isMarked ? `${date}, workout done` : date}
               style={styles.cell}
               disabled={isDisabled}
               onPress={() => onSelect(date)}
             >
-              <View style={[styles.day, isSelected && styles.selected]}>
+              <View
+                style={[
+                  styles.day,
+                  isMarked && styles.marked,
+                  isDisabled && styles.disabled,
+                  isDisabled && isMarked && styles.markedDisabled,
+                  isSelected && styles.selected,
+                ]}
+              >
                 <Text
                   style={[
                     Typography.body,
+                    isMarked && styles.markedText,
                     isDisabled && styles.disabledText,
-                    isSelected && styles.selectedText,
                   ]}
                 >
                   {idx + 1}
                 </Text>
               </View>
-              <View style={[styles.dot, marked.has(date) && styles.marked]} />
             </TouchableOpacity>
           );
         })}
@@ -98,44 +125,49 @@ const Calendar = ({ value, min = "", max, marked, onSelect }: CalendarProps) => 
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   month: {
     fontWeight: 600,
   },
   cell: {
     width: `${100 / 7}%`,
     alignItems: "center",
-    paddingVertical: 2,
+    paddingVertical: 3,
   },
   weekday: {
     fontSize: 11,
-    color: "#999",
+    color: c.muted,
     textAlign: "center",
   },
   day: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: "86%",
+    aspectRatio: 1,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: "transparent",
+    backgroundColor: c.raised,
     alignItems: "center",
     justifyContent: "center",
   },
   selected: {
-    backgroundColor: "#404040",
-  },
-  selectedText: {
-    color: "white",
-  },
-  disabledText: {
-    color: "#D7D7D7",
-  },
-  dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+    borderColor: c.ink,
   },
   marked: {
-    backgroundColor: "#f43f5e",
+    backgroundColor: c.accent,
   },
-});
+  markedText: {
+    color: c.onAccent,
+    fontWeight: 700,
+  },
+  disabled: {
+    backgroundColor: "transparent",
+  },
+  markedDisabled: {
+    backgroundColor: c.accentSoft,
+  },
+  disabledText: {
+    color: c.faint,
+  },
+}));
 
 export default Calendar;

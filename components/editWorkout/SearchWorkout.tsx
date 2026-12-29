@@ -1,15 +1,10 @@
+import { themed, useColors } from "@/constants/theme";
 import { uniqueProgramExercises } from "@/constants/programExercises";
 import { ProgramExercise, Workout, WorkoutSetType } from "@/types";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  ScrollView,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
+import { View, ScrollView, TouchableOpacity } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import { heightPercentageToDP as hp } from "react-native-responsive-screen";
 
 interface SearchWorkoutProps {
@@ -29,6 +24,8 @@ const SearchWorkout = ({
   setShowDropdown,
   onSelectDay,
 }: SearchWorkoutProps) => {
+  const colors = useColors();
+  const styles = useStyles();
   const [isFocus, setIsFocus] = useState(false);
 
   const handleSelect = (exercise: ProgramExercise) => {
@@ -65,28 +62,27 @@ const SearchWorkout = ({
 
   return (
     <View className="px-6">
-      <Text className="mt-4 mb-2 font-semibold text-[18px] text-gray-500">
+      <Text className="mt-4 mb-2 font-semibold text-[18px] text-muted">
         Name
       </Text>
 
       <View
-        className={`w-full flex flex-row items-center gap-2 px-3 border-[1px] bg-white ${
+        className={`w-full flex flex-row items-center gap-2 px-3 border-[1px] bg-card ${
           isFocus || workout.name !== ""
-            ? "border-gray-400"
-            : "border-[#D7D7D7]"
+            ? "border-faint"
+            : "border-line"
         } ${showDropdown ? "rounded-t-lg rounded-b-none" : "rounded-lg"}`}
-        style={error && workout.name === "" && { borderColor: "red" }}
+        style={error && workout.name === "" && { borderColor: colors.danger }}
       >
         <Ionicons
           style={styles.searchIcon}
           name="search"
-          color="#999"
+          color={colors.muted}
           size={20}
         />
         <TextInput
           style={styles.searchInput}
           placeholder="Search exercises.."
-          placeholderTextColor="#999"
           value={workout.name}
           onFocus={() => setIsFocus(true)}
           onBlur={() => setIsFocus(false)}
@@ -110,7 +106,7 @@ const SearchWorkout = ({
             style={styles.cancelIcon}
             onPress={() => setWorkout({ ...workout, name: "" })}
           >
-            <Ionicons name="close-outline" color="white" size={12} />
+            <Ionicons name="close-outline" color={colors.canvas} size={12} />
           </TouchableOpacity>
         )}
       </View>
@@ -118,13 +114,13 @@ const SearchWorkout = ({
       {showDropdown && (
         <ScrollView
           style={{ width: "100%", maxHeight: hp(30) }}
-          className="border border-t-0 border-gray-400 rounded-b-lg"
+          className="border border-t-0 border-faint rounded-b-lg"
           keyboardShouldPersistTaps="handled"
           nestedScrollEnabled
         >
           {filteredList.length === 0 ? (
             <View style={styles.listItem}>
-              <Text className="text-[#999]">No matching exercises</Text>
+              <Text className="text-muted">No matching exercises</Text>
             </View>
           ) : (
             filteredList.map((item) => (
@@ -137,7 +133,7 @@ const SearchWorkout = ({
                   <Text className="font-medium">{item.name}</Text>
                   {item.priority && <View style={styles.priorityDot} />}
                 </View>
-                <Text className="text-xs text-[#999] mt-0.5">
+                <Text className="text-xs text-muted mt-0.5">
                   {item.muscleGroup}
                 </Text>
               </TouchableOpacity>
@@ -146,15 +142,15 @@ const SearchWorkout = ({
         </ScrollView>
       )}
 
-      <Text className="mt-4 mb-2 font-semibold text-[18px] text-gray-500">
+      <Text className="mt-4 mb-2 font-semibold text-[18px] text-muted">
         Day
       </Text>
       <TouchableOpacity
-        className="w-full p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
-        style={error && workout.day === "" && { borderColor: "red" }}
+        className="w-full p-3 rounded-lg border-[1px] border-line bg-card"
+        style={error && workout.day === "" && { borderColor: colors.danger }}
         onPress={onSelectDay}
       >
-        <Text style={workout.day === "" && { color: "#999" }}>
+        <Text style={workout.day === "" && { color: colors.muted }}>
           {workout.day ? workout.day : "Select Workout Day"}
         </Text>
       </TouchableOpacity>
@@ -162,7 +158,7 @@ const SearchWorkout = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   searchIcon: {
     position: "absolute",
     left: 12,
@@ -175,8 +171,8 @@ const styles = StyleSheet.create({
   listItem: {
     padding: 10,
     borderWidth: 1,
-    borderColor: "#eee",
-    backgroundColor: "#fefefd",
+    borderColor: c.line,
+    backgroundColor: c.card,
   },
   cancelIcon: {
     width: hp(2),
@@ -184,15 +180,15 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#999",
+    backgroundColor: c.muted,
     padding: 2,
   },
   priorityDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#f43f5e",
+    backgroundColor: c.accentInk,
   },
-});
+}));
 
 export default SearchWorkout;

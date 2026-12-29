@@ -1,14 +1,11 @@
+import { themed, useColors } from "@/constants/theme";
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, TouchableOpacity, View } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 import { format, parseISO } from "date-fns";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import * as Clipboard from "expo-clipboard";
 import BackIcon from "@/components/common/BackIcon";
 import BaseButton from "@/components/common/BaseButton";
@@ -26,6 +23,8 @@ import {
 type RangeEnd = "from" | "to";
 
 export default function History() {
+  const colors = useColors();
+  const styles = useStyles();
   const entries = useSelector((state: RootState) => state.history.entries);
   const sessions = useMemo(() => groupByDate(entries), [entries]);
 
@@ -67,7 +66,7 @@ export default function History() {
               {(["from", "to"] as const).map((end) => (
                 <TouchableOpacity
                   key={end}
-                  className="flex-1 p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
+                  className="flex-1 p-3 rounded-lg border-[1px] border-line bg-card"
                   onPress={() => setEditing(end)}
                 >
                   <Text style={[Typography.smallBody, styles.label]}>
@@ -86,6 +85,13 @@ export default function History() {
                   : inRange.length === 0
                     ? "No sessions in these dates"
                     : `Copy ${inRange.length} ${inRange.length === 1 ? "session" : "sessions"}`
+              }
+              icon={
+                inRange.length === 0
+                  ? undefined
+                  : copied === "range"
+                    ? "checkmark"
+                    : "copy-outline"
               }
               disabled={inRange.length === 0}
               onPress={() => copy(inRange, "range")}
@@ -113,13 +119,21 @@ export default function History() {
                   {format(parseISO(session.date), "EEE, d MMM yyyy")}
                 </Text>
                 <TouchableOpacity
-                  className="bg-[#404040] rounded-full px-3 py-1"
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    copied === session.date ? "Copied" : "Copy session"
+                  }
+                  className="w-7 h-7 rounded-full bg-accent items-center justify-center"
                   hitSlop={8}
                   onPress={() => copy([session], session.date)}
                 >
-                  <Text className="text-xs text-white">
-                    {copied === session.date ? "Copied" : "Copy"}
-                  </Text>
+                  <Ionicons
+                    name={
+                      copied === session.date ? "checkmark" : "copy-outline"
+                    }
+                    size={14}
+                    color={colors.onAccent}
+                  />
                 </TouchableOpacity>
               </View>
               {session.items.map((entry) => (
@@ -171,17 +185,17 @@ export default function History() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   header: {
     marginTop: 24,
     fontWeight: 600,
     textAlign: "center",
   },
   card: {
-    backgroundColor: "#f8f8f8",
+    backgroundColor: c.card,
     borderRadius: 16,
     borderWidth: 0.5,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     padding: 16,
     marginBottom: 12,
   },
@@ -189,7 +203,7 @@ const styles = StyleSheet.create({
     fontWeight: 700,
   },
   label: {
-    color: "#999",
+    color: c.muted,
     marginBottom: 4,
   },
-});
+}));

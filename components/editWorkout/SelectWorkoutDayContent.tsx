@@ -1,6 +1,8 @@
+import { themed } from "@/constants/theme";
 import { week } from "@/constants";
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text } from "@/components/common/AppText";
 import BaseButton from "../common/BaseButton";
 import { heightPercentageToDP as hp } from "react-native-responsive-screen";
 import CloseIcon from "../common/CloseIcon";
@@ -15,6 +17,7 @@ const SelectWorkoutDayContent = ({
   setWorkout,
   onClose,
 }: SelectWorkoutDayContentProps) => {
+  const styles = useStyles();
   const [selectedDay, setSelectedDay] = useState("");
   const handleSave = () => {
     setWorkout(selectedDay);
@@ -27,7 +30,7 @@ const SelectWorkoutDayContent = ({
 
       <Text
         style={{ fontSize: hp(3.5) }}
-        className="text-center mb-3 font-semibold text-[#404040]"
+        className="text-center mb-3 font-semibold text-ink"
       >
         Select Workout Day
       </Text>
@@ -41,7 +44,7 @@ const SelectWorkoutDayContent = ({
           <Text style={Typography.largeBody}>{day}</Text>
 
           <View
-            className="rounded-full h-[22px] w-[22px] border border-1 border-[#404040] flex items-center justify-center"
+            className="rounded-full h-[22px] w-[22px] border border-faint flex items-center justify-center"
             style={day === selectedDay && styles.active}
           >
             <View style={styles.innerCircle} />
@@ -60,21 +63,21 @@ const SelectWorkoutDayContent = ({
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   closeContainer: {
     position: "absolute",
     top: 0,
     left: 0,
   },
   active: {
-    backgroundColor: "#404040",
+    backgroundColor: c.accentInk,
   },
   innerCircle: {
     width: 8,
     height: 8,
     borderRadius: 100,
-    backgroundColor: "white",
+    backgroundColor: c.card,
   },
-});
+}));
 
 export default SelectWorkoutDayContent;

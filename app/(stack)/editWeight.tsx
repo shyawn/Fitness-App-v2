@@ -1,5 +1,7 @@
+import { themed } from "@/constants/theme";
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "@/components/common/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,6 +16,7 @@ import { toDateKey } from "@/utils/daily";
 
 // Edits today's weight, or the goal with ?type=goal.
 export default function EditWeight() {
+  const styles = useStyles();
   const router = useRouter();
   const dispatch = useDispatch();
   const isGoal = useLocalSearchParams().type === "goal";
@@ -70,20 +73,20 @@ export default function EditWeight() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   header: {
     marginTop: 24,
     fontWeight: 600,
     textAlign: "center",
   },
   input: {
-    backgroundColor: "white",
+    backgroundColor: c.card,
     borderWidth: 1,
-    borderColor: "#D7D7D7",
+    borderColor: c.line,
     borderRadius: 8,
     padding: 12,
     fontSize: 20,
     textAlign: "center",
-    color: "#404040",
+    color: c.ink,
   },
-});
+}));

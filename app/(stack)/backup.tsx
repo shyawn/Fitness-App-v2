@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch, useStore } from "react-redux";
 import { format } from "date-fns";
@@ -67,27 +68,30 @@ export default function BackupScreen() {
         </Text>
 
         <View className="mt-10 gap-3">
-          <Text style={Typography.body}>
-            Save a copy of your exercises, history, food, water, weight and
-            profile. Send it somewhere off this phone, such as Google Drive or
-            Telegram.
-          </Text>
           <BaseButton
             text="Back up now"
+            icon="cloud-upload-outline"
             disabled={busy}
             onPress={handleBackup}
           />
+          <Text className="px-1 text-[13px] leading-5 text-muted">
+            Saves a copy of your exercises, history, food, water, weight and
+            profile. Keep it somewhere off this phone, such as Google Drive or
+            Telegram.
+          </Text>
         </View>
 
         <View className="mt-10 gap-3">
-          <Text style={Typography.body}>
-            Restoring replaces everything, including your history.
-          </Text>
           <BaseButton
             text="Restore from file"
+            icon="cloud-download-outline"
             disabled={busy}
             onPress={handlePick}
           />
+          <Text className="px-1 text-[13px] leading-5 text-muted">
+            Replaces everything in the app, including your history. You'll be
+            asked to confirm first.
+          </Text>
         </View>
 
         {message !== "" && (

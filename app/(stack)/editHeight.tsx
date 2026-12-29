@@ -1,7 +1,10 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useColors } from "@/constants/theme";
+import { View, StyleSheet } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BackIcon from "@/components/common/BackIcon";
+import BaseButton from "@/components/common/BaseButton";
 import { Typography } from "@/constants/typography";
 import WheelPicker from "@quidone/react-native-wheel-picker";
 import { heightRange } from "@/utils";
@@ -11,6 +14,7 @@ import { updateHeightWeight } from "@/store/profile/profileSlice";
 import { useRouter } from "expo-router";
 
 export default function EditHeight() {
+  const colors = useColors();
   const { height } = useSelector((state: RootState) => state.profile);
   const [adjustedHeight, setAdjustedHeight] = useState(height);
 
@@ -40,7 +44,12 @@ export default function EditHeight() {
               width={120}
               itemHeight={40}
               visibleItemCount={7}
-              itemTextStyle={[Typography.subheader, styles.wheelItem]}
+              itemTextStyle={[
+                Typography.subheader,
+                styles.wheelItem,
+                { color: colors.ink },
+              ]}
+              overlayItemStyle={{ backgroundColor: colors.ink, opacity: 0.08 }}
               data={heightData}
               value={adjustedHeight}
               onValueChanged={({ item: { value } }) => setAdjustedHeight(value)}
@@ -49,14 +58,9 @@ export default function EditHeight() {
           </View>
         </View>
 
-        <TouchableOpacity
-          className="absolute bottom-5 self-center rounded-full bg-[#404040] w-full py-5 flex items-center justify-center"
-          onPress={handleSave}
-        >
-          <Text style={[Typography.largeBody, styles.buttonText]}>
-            Save changes
-          </Text>
-        </TouchableOpacity>
+        <View className="absolute bottom-5 left-6 right-6">
+          <BaseButton text="Save" onPress={handleSave} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -71,10 +75,6 @@ const styles = StyleSheet.create({
   subheader: {
     fontSize: 18,
     fontWeight: 600,
-  },
-  buttonText: {
-    fontWeight: 600,
-    color: "white",
   },
   wheelItem: {
     marginTop: 5,

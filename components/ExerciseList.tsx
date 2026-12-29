@@ -1,4 +1,5 @@
-import { View, Text, FlatList, TouchableOpacity } from "react-native";
+import { View, FlatList, TouchableOpacity } from "react-native";
+import { Text } from "@/components/common/AppText";
 import React from "react";
 import { Router, useRouter } from "expo-router";
 import { Image } from "expo-image";
@@ -49,7 +50,7 @@ const ExerciseCard = ({
         }
         className="flex py-3 space-y-2"
       >
-        <View className="bg-neutral-200 shadow rounded-[10px] mb-2">
+        <View className="bg-raised shadow rounded-[10px] mb-2">
           <Image
             source={{ uri: item.gifUrl }}
             contentFit="cover"
@@ -63,7 +64,7 @@ const ExerciseCard = ({
 
         <Text
           style={{ fontSize: hp(1.7), width: wp(44), flexWrap: "wrap" }}
-          className="text-neutral-700 font-semibold ml-1 tracking-wide capitalize"
+          className="text-ink font-semibold ml-1 tracking-wide capitalize"
         >
           {item.name}
         </Text>

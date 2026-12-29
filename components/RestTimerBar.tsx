@@ -1,11 +1,7 @@
+import { themed, useColors } from "@/constants/theme";
 import React, { useLayoutEffect, useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Vibration,
-} from "react-native";
+import { View, TouchableOpacity, Vibration } from "react-native";
+import { Text } from "@/components/common/AppText";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/store/store";
 import {
@@ -24,6 +20,8 @@ const formatTime = (seconds: number) => {
 };
 
 export default function RestTimerBar() {
+  const colors = useColors();
+  const styles = useStyles();
   const dispatch = useDispatch<AppDispatch>();
   const timer = useSelector((state: RootState) => state.restTimer);
   const { workoutId, label, endsAt } = timer;
@@ -54,10 +52,10 @@ export default function RestTimerBar() {
   return (
     <View style={styles.container}>
       <View className="flex-1">
-        <Text className="font-semibold text-white capitalize" numberOfLines={1}>
+        <Text className="font-semibold text-muted capitalize" numberOfLines={1}>
           {isDone ? "Rest complete" : "Resting"} · {label}
         </Text>
-        <Text className="text-white text-2xl font-bold mt-0.5">
+        <Text className="text-accent-ink text-3xl font-bold mt-0.5">
           {formatTime(remainingSeconds)}
         </Text>
       </View>
@@ -71,7 +69,7 @@ export default function RestTimerBar() {
             <Ionicons
               name={isRunning ? "pause" : "play"}
               size={18}
-              color="white"
+              color={colors.ink}
             />
           </TouchableOpacity>
         )}
@@ -79,19 +77,21 @@ export default function RestTimerBar() {
           style={styles.iconButton}
           onPress={() => dispatch(clearTimer())}
         >
-          <Ionicons name="close" size={18} color="white" />
+          <Ionicons name="close" size={18} color={colors.ink} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   container: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#404040",
+    backgroundColor: c.card,
+    borderWidth: 1,
+    borderColor: c.accentInk,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -104,6 +104,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.15)",
+    backgroundColor: c.raised,
   },
-});
+}));
