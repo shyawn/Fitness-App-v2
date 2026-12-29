@@ -31,6 +31,7 @@ export const profileSettings = [
   {
     id: 2,
     collection: [
+      { title: "Workout History" },
       { title: "Preferences" },
       { title: "Notifications" },
       { title: "Terms and Conditions" },

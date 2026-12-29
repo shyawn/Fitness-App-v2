@@ -17,6 +17,8 @@ import hydrationReducer from "./hydration/hydrationSlice";
 import profileReducer from "./profile/profileSlice";
 import resetReducer from "./reset/resetSlice";
 import restTimerReducer from "./restTimer/restTimerSlice";
+import historyReducer from "./history/historySlice";
+import { historyMiddleware } from "./history/historyMiddleware";
 
 const rootReducer = combineReducers({
   workout: workoutReducer,
@@ -26,12 +28,20 @@ const rootReducer = combineReducers({
   profile: profileReducer,
   reset: resetReducer,
   restTimer: restTimerReducer,
+  // Saved under its own key: it only ever grows, and this way it isn't
+  // rewritten on every change elsewhere in the app.
+  history: persistReducer(
+    { key: "history", storage: AsyncStorage },
+    historyReducer,
+  ),
 });
+
+export type AppState = ReturnType<typeof rootReducer>;
 
 const persistConfig = {
   key: "root",
   storage: AsyncStorage,
-  blacklist: ["restTimer"],
+  blacklist: ["restTimer", "history"],
   // version: 1,
   // storage: reduxStorage,
   // timeout: 0,
@@ -48,7 +58,7 @@ export const store = configureStore({
         // ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
         // ignoredPaths: ["register"],
       },
-    }),
+    }).concat(historyMiddleware),
 });
 
 export const persistor = persistStore(store);

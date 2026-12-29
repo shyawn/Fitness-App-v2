@@ -17,6 +17,16 @@ export type Workout = {
   supersetGroup?: string | null;
 };
 
+export type HistorySet = Pick<WorkoutSetType, "id" | "reps" | "weight">;
+
+// What was done for one exercise on one day.
+export type HistoryEntry = {
+  date: string; // yyyy-MM-dd, local time
+  workoutId: string;
+  name: string;
+  sets: HistorySet[];
+};
+
 export type ExerciseType = {
   name: string;
   image: any;
