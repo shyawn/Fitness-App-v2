@@ -30,6 +30,7 @@ import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useMemo, useState } from "react";
 import WorkoutSetComp from "./editWorkout/WorkoutSetComp";
+import ConfirmModal from "./common/ConfirmModal";
 import { activeWorkout } from "@/utils/swap";
 
 const supersetColors: Record<string, string> = {
@@ -54,6 +55,7 @@ export default function DraggableList({
   const router = useRouter();
   const workoutList = useSelector((state: RootState) => state.workout);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<Workout | null>(null);
 
   function keyExtractor(item: Workout) {
     return item.id;
@@ -231,9 +233,8 @@ export default function DraggableList({
                 <TouchableOpacity
                   style={{ height: hp(4), width: hp(4) }}
                   className="bg-rose-500 rounded-full items-center justify-center"
-                  onPress={() => {
-                    dispatch(deleteWorkout(item));
-                  }}
+                  accessibilityLabel={`Delete ${item.name}`}
+                  onPress={() => setToDelete(item)}
                 >
                   <Ionicons name="trash" size={hp(2.5)} color="white" />
                 </TouchableOpacity>
@@ -272,16 +273,31 @@ export default function DraggableList({
   }
 
   return (
-    <DragList
-      // Without a set height the list grows past the screen and can't scroll.
-      containerStyle={{ flex: 1 }}
-      data={filteredWorkouts}
-      keyExtractor={(item) => keyExtractor(item)}
-      onReordered={reorderWorkout}
-      renderItem={renderItem}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 100 }}
-    />
+    <>
+      <DragList
+        // Without a set height the list grows past the screen and can't scroll.
+        containerStyle={{ flex: 1 }}
+        data={filteredWorkouts}
+        keyExtractor={(item) => keyExtractor(item)}
+        onReordered={reorderWorkout}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 100 }}
+      />
+      <ConfirmModal
+        visible={toDelete !== null}
+        title="Delete exercise?"
+        message={`This removes ${toDelete?.name ?? "it"} from your plan. Workouts you've already done stay in your history.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        destructive
+        onConfirm={() => {
+          if (toDelete) dispatch(deleteWorkout(toDelete));
+          setToDelete(null);
+        }}
+        onCancel={() => setToDelete(null)}
+      />
+    </>
   );
 }
 
