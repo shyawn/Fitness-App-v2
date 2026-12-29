@@ -273,6 +273,8 @@ export default function DraggableList({
 
   return (
     <DragList
+      // Without a set height the list grows past the screen and can't scroll.
+      containerStyle={{ flex: 1 }}
       data={filteredWorkouts}
       keyExtractor={(item) => keyExtractor(item)}
       onReordered={reorderWorkout}

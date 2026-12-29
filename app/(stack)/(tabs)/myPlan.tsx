@@ -23,7 +23,7 @@ export default function MyPlan() {
 
   return (
     <SafeAreaView
-      style={{ flexDirection: "row" }}
+      style={{ flex: 1, flexDirection: "row" }}
       className="space-y-5"
       edges={["top"]}
     >
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   emptyContainer: {
-    top: "50%",
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
   },
