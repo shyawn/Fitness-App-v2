@@ -1,8 +1,9 @@
+import type { DailyState } from "@/store/daily/dailySlice";
 import type { HistoryState } from "@/store/history/historySlice";
 import type { AppState } from "@/store/store";
 
 const BACKUP_APP = "fitness-app-v2";
-const BACKUP_VERSION = 2; // 2 added history
+const BACKUP_VERSION = 3; // 2 added history, 3 added daily records
 
 // restTimer and schedule (the selected day) are temporary, so they're left out.
 const BACKUP_KEYS = [
@@ -15,6 +16,7 @@ const BACKUP_KEYS = [
 
 export type BackupData = Pick<AppState, (typeof BACKUP_KEYS)[number]> & {
   history?: HistoryState; // missing in version 1 files
+  daily?: DailyState; // missing before version 3
 };
 
 export type Backup = {
@@ -25,7 +27,7 @@ export type Backup = {
 };
 
 export const createBackup = (state: AppState, now = new Date()): string => {
-  const { workout, macros, hydration, profile, reset, history } = state;
+  const { workout, macros, hydration, profile, reset, history, daily } = state;
   const backup: Backup = {
     app: BACKUP_APP,
     version: BACKUP_VERSION,
@@ -37,6 +39,7 @@ export const createBackup = (state: AppState, now = new Date()): string => {
       profile,
       reset,
       history: { entries: history.entries },
+      daily: { foods: daily.foods, water: daily.water, weight: daily.weight },
     },
   };
   return JSON.stringify(backup, null, 2);
@@ -71,8 +74,7 @@ const isHistory = (value: unknown) =>
   value.entries.every(
     (entry) =>
       isObject(entry) &&
-      typeof entry.date === "string" &&
-      /^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
+      isDateKey(entry.date) &&
       typeof entry.workoutId === "string" &&
       typeof entry.name === "string" &&
       Array.isArray(entry.sets) &&
@@ -82,6 +84,31 @@ const isHistory = (value: unknown) =>
           typeof set.id === "string" &&
           typeof set.reps === "string" &&
           typeof set.weight === "string",
+      ),
+  );
+
+const isDateKey = (value: unknown) =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+const isAmountByDate = (value: unknown) =>
+  isObject(value) &&
+  Object.entries(value).every(
+    ([date, amount]) => isDateKey(date) && typeof amount === "number",
+  );
+
+const isDaily = (value: unknown) =>
+  isObject(value) &&
+  isAmountByDate(value.water) &&
+  isAmountByDate(value.weight) &&
+  Array.isArray(value.foods) &&
+  value.foods.every(
+    (food) =>
+      isObject(food) &&
+      typeof food.id === "string" &&
+      typeof food.name === "string" &&
+      isDateKey(food.date) &&
+      ["calories", "protein", "carbs", "fats"].every(
+        (key) => typeof food[key] === "number",
       ),
   );
 
@@ -112,6 +139,7 @@ export const parseBackup = (text: string): Backup => {
     !data.workout.every(isWorkout) ||
     !BACKUP_KEYS.every((key) => key === "workout" || isObject(data[key])) ||
     !(isHistory(data.history) || (parsed.version === 1 && !data.history)) ||
+    !(isDaily(data.daily) || (parsed.version < 3 && !data.daily)) ||
     typeof parsed.createdAt !== "string" ||
     Number.isNaN(Date.parse(parsed.createdAt))
   ) {

@@ -8,16 +8,16 @@ import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { format, parse } from "date-fns";
+import { FEATURES } from "@/constants";
 
 export default function PersonalDetails() {
   const router = useRouter();
   const { weightGoal, currentWeight, height, dob, gender, stepGoal } =
     useSelector((state: RootState) => state.profile);
 
-  const formatDate = (date: string) => {
-    const parsedDate = parse(date, "yyyy-MM-dd", new Date());
-    return format(parsedDate, "dd/MM/yyyy");
-  };
+  const birthday = dob
+    ? format(parse(dob, "yyyy-MM-dd", new Date()), "dd/MM/yyyy")
+    : "Not set";
 
   return (
     <SafeAreaView className="flex-1">
@@ -31,6 +31,9 @@ export default function PersonalDetails() {
           className="shadow-sm mt-10"
           style={styles.container}
           activeOpacity={0.8}
+          onPress={() =>
+            router.push({ pathname: "/editWeight", params: { type: "goal" } })
+          }
         >
           <View>
             <Text style={Typography.body}>Goal Weight</Text>
@@ -52,7 +55,7 @@ export default function PersonalDetails() {
             <TouchableOpacity
               style={styles.innerContainer}
               activeOpacity={0.6}
-              onPress={() => router.push("/editHeightWeight")}
+              onPress={() => router.push("/editWeight")}
             >
               <View style={styles.metricContainer}>
                 <Text style={Typography.body}>Current Weight</Text>
@@ -70,7 +73,7 @@ export default function PersonalDetails() {
             <TouchableOpacity
               style={styles.innerContainer}
               activeOpacity={0.6}
-              onPress={() => router.push("/editHeightWeight")}
+              onPress={() => router.push("/editHeight")}
             >
               <View style={styles.metricContainer}>
                 <Text style={Typography.body}>Height</Text>
@@ -93,7 +96,7 @@ export default function PersonalDetails() {
               <View style={styles.metricContainer}>
                 <Text style={Typography.body}>Date of birth</Text>
                 <Text style={[Typography.body, styles.subheader]}>
-                  {formatDate(dob)}
+                  {birthday}
                 </Text>
               </View>
               <Ionicons name="pencil-outline" color="#999" size={16} />
@@ -111,30 +114,33 @@ export default function PersonalDetails() {
               <View style={styles.metricContainer}>
                 <Text style={Typography.body}>Gender</Text>
                 <Text style={[Typography.body, styles.subheader]}>
-                  {gender}
-                </Text>
-              </View>
-              <Ionicons name="pencil-outline" color="#999" size={16} />
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-          </View>
-
-          <View className="w-full">
-            <TouchableOpacity
-              style={styles.innerContainer}
-              activeOpacity={0.6}
-              onPress={() => router.push("/editStepGoal")}
-            >
-              <View style={[styles.metricContainer, { borderBottomWidth: 0 }]}>
-                <Text style={Typography.body}>Daily Step Goal</Text>
-                <Text style={[Typography.body, styles.subheader]}>
-                  {stepGoal} steps
+                  {gender || "Not set"}
                 </Text>
               </View>
               <Ionicons name="pencil-outline" color="#999" size={16} />
             </TouchableOpacity>
           </View>
+
+          {FEATURES.steps && (
+            <View className="w-full">
+              <View style={styles.divider} />
+              <TouchableOpacity
+                style={styles.innerContainer}
+                activeOpacity={0.6}
+                onPress={() => router.push("/editStepGoal")}
+              >
+                <View
+                  style={[styles.metricContainer, { borderBottomWidth: 0 }]}
+                >
+                  <Text style={Typography.body}>Daily Step Goal</Text>
+                  <Text style={[Typography.body, styles.subheader]}>
+                    {stepGoal} steps
+                  </Text>
+                </View>
+                <Ionicons name="pencil-outline" color="#999" size={16} />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </View>
     </SafeAreaView>

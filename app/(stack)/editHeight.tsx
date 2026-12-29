@@ -4,29 +4,22 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import BackIcon from "@/components/common/BackIcon";
 import { Typography } from "@/constants/typography";
 import WheelPicker from "@quidone/react-native-wheel-picker";
-import { heightRange, weightRange } from "@/utils";
+import { heightRange } from "@/utils";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { updateHeightWeight } from "@/store/profile/profileSlice";
 import { useRouter } from "expo-router";
 
-export default function EditHeightWeight() {
-  const { currentWeight, height } = useSelector(
-    (state: RootState) => state.profile
-  );
+export default function EditHeight() {
+  const { height } = useSelector((state: RootState) => state.profile);
   const [adjustedHeight, setAdjustedHeight] = useState(height);
-  const [adjustedWeight, setAdjustedWeight] = useState(currentWeight);
 
   const heightData = heightRange();
-  const weightData = weightRange();
   const dispatch = useDispatch();
   const router = useRouter();
 
   const handleSave = () => {
     dispatch(updateHeightWeight({ type: "height", amount: adjustedHeight }));
-    dispatch(
-      updateHeightWeight({ type: "currentWeight", amount: adjustedWeight })
-    );
     router.back();
   };
 
@@ -36,7 +29,7 @@ export default function EditHeightWeight() {
         <BackIcon />
 
         <Text style={[Typography.subheader, styles.header]}>
-          Set Height & Weight
+          Set Height
         </Text>
 
         <View className="flex flex-1 flex-row items-center justify-center gap-10">
@@ -51,21 +44,6 @@ export default function EditHeightWeight() {
               data={heightData}
               value={adjustedHeight}
               onValueChanged={({ item: { value } }) => setAdjustedHeight(value)}
-              enableScrollByTapOnItem={true}
-            />
-          </View>
-
-          <View className="items-center">
-            <Text style={[Typography.largeBody, styles.subheader]}>Weight</Text>
-            <WheelPicker
-              style={{ alignSelf: "center", marginTop: 32 }}
-              width={120}
-              itemHeight={40}
-              visibleItemCount={7}
-              itemTextStyle={[Typography.subheader, styles.wheelItem]}
-              data={weightData}
-              value={adjustedWeight}
-              onValueChanged={({ item: { value } }) => setAdjustedWeight(value)}
               enableScrollByTapOnItem={true}
             />
           </View>

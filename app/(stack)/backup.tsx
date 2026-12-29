@@ -68,8 +68,9 @@ export default function BackupScreen() {
 
         <View className="mt-10 gap-3">
           <Text style={Typography.body}>
-            Save a copy of your exercises, history and profile. Send it somewhere
-            off this phone, such as Google Drive or Telegram.
+            Save a copy of your exercises, history, food, water, weight and
+            profile. Send it somewhere off this phone, such as Google Drive or
+            Telegram.
           </Text>
           <BaseButton
             text="Back up now"
@@ -101,7 +102,7 @@ export default function BackupScreen() {
         title="Restore backup?"
         message={
           pending
-            ? `This backup is from ${format(new Date(pending.createdAt), "d MMM yyyy, HH:mm")} and has ${pending.data.workout.length} exercises. It will replace everything in the app now${pending.data.history ? ", including your workout history" : ", except your workout history, which this older backup doesn't include"}.`
+            ? `This backup is from ${format(new Date(pending.createdAt), "d MMM yyyy, HH:mm")} and has ${pending.data.workout.length} exercises. It will replace everything in the app now${pending.data.history ? ", including your workout history" : ", except your workout history, which this older backup doesn't include"}.${pending.data.daily ? "" : " Your food, water and weight records are kept, as this backup doesn't have any."}`
             : ""
         }
         confirmText="Restore"

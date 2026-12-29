@@ -1,11 +1,3 @@
-export const calcMacrosFulfilled = (goal: number, tracked: number) => {
-  return (tracked / goal) * 100;
-};
-
-export const calcMacrosLeft = (goal: number, tracked: number) => {
-  return goal - tracked;
-};
-
 export const calcHydrationCup = (servingAmt: number) => {
   return Math.floor(servingAmt / 250);
 };
@@ -35,18 +27,6 @@ export const heightRange = () => {
   return values.map((val) => ({
     value: val,
     label: `${val} cm`,
-  }));
-};
-
-export const weightRange = () => {
-  const values = [];
-
-  for (let i = 60; i <= 210; i += 1) {
-    values.push(i);
-  }
-  return values.map((val) => ({
-    value: val,
-    label: `${val} kg`,
   }));
 };
 

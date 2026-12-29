@@ -63,8 +63,10 @@ export default function EditMacrosComp({
           placeholder={goal.toString() ?? "0"}
           placeholderTextColor="#999"
           value={goal.toString()}
-          keyboardType="decimal-pad"
-          onChangeText={(text) => setGoal(Number(text))}
+          keyboardType="number-pad"
+          onChangeText={(text) => {
+            if (/^\d*$/.test(text)) setGoal(Number(text));
+          }}
           onFocus={() => setIsFocus(true)}
           onBlur={() => setIsFocus(false)}
         />

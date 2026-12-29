@@ -1,5 +1,5 @@
 import { Typography } from "@/constants/typography";
-import { calcMacrosFulfilled, calcMacrosLeft } from "@/utils";
+import { goalLeft, goalPercent } from "@/utils/daily";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
@@ -32,6 +32,8 @@ const MacroBlockComp = ({
       ? "#db9d48"
       : "#6796d6";
 
+  const left = goalLeft(goal, tracked);
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -47,7 +49,7 @@ const MacroBlockComp = ({
     <View style={styles.macroContainer}>
       <Animated.View style={{ opacity: fadeAnim }}>
         <Text className="font-semibold text-neutral-700 mb-[1px]">
-          {showMacroFraction ? `${tracked} ` : calcMacrosLeft(goal, tracked)}
+          {showMacroFraction ? `${tracked} ` : left.amount}
           {!showMacroFraction && "g"}
 
           {showMacroFraction && (
@@ -61,14 +63,14 @@ const MacroBlockComp = ({
       <Text className="text-[12px] text-neutral-700 mb-5">
         {macroType}{" "}
         <Text className="font-medium">
-          {showMacroFraction ? "eaten" : "left"}
+          {showMacroFraction ? "eaten" : left.label}
         </Text>
       </Text>
 
       <AnimatedCircularProgress
         size={50}
         width={4}
-        fill={calcMacrosFulfilled(goal, tracked)}
+        fill={goalPercent(goal, tracked)}
         tintColor={macroColor}
         onAnimationComplete={() => {}}
         backgroundColor="#e3e3e3"

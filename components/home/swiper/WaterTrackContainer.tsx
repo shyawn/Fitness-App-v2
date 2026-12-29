@@ -5,24 +5,23 @@ import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
 import SelectWaterContent from "./SelectWaterContent";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store/store";
-import { updateHydrationTracked } from "@/store/hydration/hydrationSlice";
+import { addWater } from "@/store/daily/dailySlice";
 
-const WaterTrackContainer = () => {
+const WaterTrackContainer = ({ date }: { date: string }) => {
   const { expandSheet, closeSheet, setContentPanning } = useBottomSheet();
   const handleSelectWater = () => {
     expandSheet(
       <SelectWaterContent onClose={closeSheet} setPanning={setContentPanning} />
     );
   };
-  const { hydrationTracked, servingAmt } = useSelector(
-    (state: RootState) => state.hydration
-  );
+  const { servingAmt } = useSelector((state: RootState) => state.hydration);
+  const drunk = useSelector((state: RootState) => state.daily.water[date] ?? 0);
 
   const dispatch = useDispatch();
 
   const handlePress = (isAddition: boolean) => {
     const amount = isAddition ? servingAmt : -servingAmt;
-    dispatch(updateHydrationTracked(amount));
+    dispatch(addWater({ date, amount }));
   };
 
   return (
@@ -37,7 +36,7 @@ const WaterTrackContainer = () => {
 
           <View style={[styles.innerContainer, styles.waterAmtInnerContainer]}>
             <Text style={[styles.text, styles.waterAmtText]}>
-              {hydrationTracked} ml
+              {drunk} ml
             </Text>
 
             <TouchableOpacity onPress={handleSelectWater}>
@@ -50,12 +49,16 @@ const WaterTrackContainer = () => {
       <View style={styles.optionContainer}>
         <TouchableOpacity
           style={styles.minus}
+          accessibilityLabel="Less water"
           onPress={() => handlePress(false)}
         >
           <Ionicons name="remove-outline" size={20} />
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => handlePress(true)}>
+        <TouchableOpacity
+          accessibilityLabel="More water"
+          onPress={() => handlePress(true)}
+        >
           <Ionicons name="add-circle" color="#404040" size={34} />
         </TouchableOpacity>
       </View>
@@ -70,7 +73,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: "white",
-    marginTop: 8,
+    marginTop: 16,
     padding: 8,
     borderRadius: 14,
     borderWidth: 1,

@@ -7,6 +7,7 @@ import { formatJoinDate } from "@/utils";
 import { profileSettings } from "@/constants";
 import * as Application from "expo-application";
 import { useRouter } from "expo-router";
+import { parseISO } from "date-fns";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 
@@ -14,7 +15,12 @@ export default function Profile() {
   const router = useRouter();
   const { username } = useSelector((state: RootState) => state.profile);
 
-  const joinDate = new Date();
+  const entries = useSelector((state: RootState) => state.history.entries);
+  const firstDate = entries.map((entry) => entry.date).sort()[0];
+
+  const groups = profileSettings
+    .map((items) => items.filter((item) => !item.hidden))
+    .filter((items) => items.length > 0);
 
   return (
     <SafeAreaView className="flex flex-1">
@@ -45,30 +51,27 @@ export default function Profile() {
                   {username !== "" ? username : "User"}
                 </Text>
                 <Text className="text-sm text-gray-500 mt-1">
-                  Member since {formatJoinDate(joinDate)}
+                  {firstDate
+                    ? `Training since ${formatJoinDate(parseISO(firstDate))}`
+                    : "Tap to edit your name"}
                 </Text>
               </View>
             </View>
           </View>
         </TouchableOpacity>
 
-        {profileSettings.map((setting) => (
-          <View
-            key={setting.id}
-            className={`px-6 ${
-              setting.id === profileSettings.length ? "mb-10" : "mb-6"
-            }`}
-          >
+        {groups.map((items) => (
+          <View key={items[0].title} className="px-6 mb-6">
             <View className="bg-[#f8f8f8] rounded-2xl shadow-md border border-gray-100 p-4">
-              {setting.collection.map((item, idx) => (
+              {items.map((item, idx) => (
                 <View
-                  key={idx}
+                  key={item.title}
                   style={[
                     styles.settingsContainer,
                     idx === 0 && {
                       paddingTop: 0,
                     },
-                    idx === setting.collection.length - 1 && {
+                    idx === items.length - 1 && {
                       borderBottomWidth: 0,
                       paddingBottom: 0,
                     },
@@ -77,53 +80,12 @@ export default function Profile() {
                   <TouchableOpacity
                     style={styles.buttonContainer}
                     onPress={() => {
-                      if (
-                        item.title === "Personal Details" ||
-                        item.title.includes("Weight")
-                      ) {
-                        router.push("/personalDetails");
-                      } else if (item.title.includes("Macronutrients")) {
-                        router.push("/editMacros");
-                      } else if (item.title === "Load New Plan") {
-                        router.push("/loadPlan");
-                      } else if (item.title === "Workout History") {
-                        router.push("/history");
-                      } else if (item.title === "Backup & Restore") {
-                        router.push("/backup");
-                      } else {
-                        router.back();
-                      }
+                      if (item.route) router.push(item.route);
                     }}
                   >
                     <View className="flex-row items-center">
                       <View style={[styles.iconContainer]}>
-                        <Ionicons
-                          name={
-                            item.title === "Personal Details"
-                              ? "cloudy"
-                              : item.title === "Adjust Macronutrients"
-                                ? "disc-outline"
-                                : item.title === "Goal & Current Weight"
-                                  ? "flag"
-                                  : item.title === "Language"
-                                    ? "language-outline"
-                                    : item.title === "Terms and Conditions"
-                                      ? "document"
-                                      : item.title === "Notifications"
-                                        ? "notifications"
-                                        : item.title === "Preferences"
-                                          ? "settings-outline"
-                                          : item.title === "Backup & Restore"
-                                            ? "save-outline"
-                                            : item.title === "Workout History"
-                                              ? "calendar-outline"
-                                              : item.title === "Load New Plan"
-                                                ? "barbell-outline"
-                                                : "help-circle-outline"
-                          }
-                          size={20}
-                          color="#404040"
-                        />
+                        <Ionicons name={item.icon} size={20} color="#404040" />
                       </View>
                       <Text className="font-medium" style={Typography.body}>
                         {item.title}

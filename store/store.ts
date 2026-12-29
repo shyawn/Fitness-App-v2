@@ -21,6 +21,7 @@ import hydrationReducer from "./hydration/hydrationSlice";
 import profileReducer from "./profile/profileSlice";
 import resetReducer from "./reset/resetSlice";
 import restTimerReducer from "./restTimer/restTimerSlice";
+import dailyReducer from "./daily/dailySlice";
 import historyReducer from "./history/historySlice";
 import { historyMiddleware } from "./history/historyMiddleware";
 import { restoreBackup } from "./restore";
@@ -39,6 +40,7 @@ const appReducer = combineReducers({
     { key: "history", storage: AsyncStorage },
     historyReducer,
   ),
+  daily: persistReducer({ key: "daily", storage: AsyncStorage }, dailyReducer),
 });
 
 export type AppState = ReturnType<typeof appReducer>;
@@ -50,15 +52,16 @@ const rootReducer = (
   const nextState = appReducer(state, action);
   if (!restoreBackup.match(action)) return nextState;
 
-  // historySlice restores its own part.
-  const { history, ...rest } = action.payload;
+  // historySlice and dailySlice restore their own parts.
+  const { history, daily, ...rest } = action.payload;
   return { ...nextState, ...rest };
 };
 
 const persistConfig = {
   key: "root",
   storage: AsyncStorage,
-  blacklist: ["restTimer", "history"],
+  // schedule (the selected day) isn't saved, so the app always opens on today.
+  blacklist: ["restTimer", "history", "daily", "schedule"],
   // version: 1,
   // storage: reduxStorage,
   // timeout: 0,

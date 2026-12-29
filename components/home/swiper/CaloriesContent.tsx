@@ -1,6 +1,6 @@
 import { Typography } from "@/constants/typography";
 import { RootState } from "@/store/store";
-import { calcMacrosFulfilled, calcMacrosLeft } from "@/utils";
+import { goalLeft, goalPercent } from "@/utils/daily";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
@@ -9,11 +9,13 @@ import { heightPercentageToDP as hp } from "react-native-responsive-screen";
 import { useSelector } from "react-redux";
 
 interface CaloriesContentProp {
+  eaten: number;
   showMacroFraction: boolean;
 }
 
-const CaloriesContent = ({ showMacroFraction }: CaloriesContentProp) => {
+const CaloriesContent = ({ eaten, showMacroFraction }: CaloriesContentProp) => {
   const { calories } = useSelector((state: RootState) => state.macros);
+  const left = goalLeft(calories.goal, eaten);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -38,8 +40,8 @@ const CaloriesContent = ({ showMacroFraction }: CaloriesContentProp) => {
             className="font-semibold text-neutral-700"
           >
             {showMacroFraction
-              ? calories.tracked
-              : calcMacrosLeft(calories.goal, calories.tracked)}{" "}
+              ? eaten
+              : left.amount}{" "}
             {showMacroFraction && (
               <Text style={[Typography.subheader, styles.weightFraction]}>
                 /{calories.goal}
@@ -51,7 +53,7 @@ const CaloriesContent = ({ showMacroFraction }: CaloriesContentProp) => {
         <Text style={{ fontSize: hp(1.5) }} className="text-neutral-700">
           Calories{" "}
           <Text className="font-semibold">
-            {showMacroFraction ? "eaten" : "left"}
+            {showMacroFraction ? "eaten" : left.label}
           </Text>
         </Text>
       </View>
@@ -59,7 +61,7 @@ const CaloriesContent = ({ showMacroFraction }: CaloriesContentProp) => {
       <AnimatedCircularProgress
         size={100}
         width={7}
-        fill={calcMacrosFulfilled(calories.goal, calories.tracked)}
+        fill={goalPercent(calories.goal, eaten)}
         tintColor="#404040"
         onAnimationComplete={() => {}}
         backgroundColor="#e3e3e3"
