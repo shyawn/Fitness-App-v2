@@ -12,6 +12,7 @@ export type Workout = {
   sets: WorkoutSetType[];
   remarks?: string;
   priority?: boolean;
+  target?: string; // what to aim for next, e.g. "3 x 5-8, next 8/7/6 at 20 kg"
   restSeconds?: number;
   muscleGroup?: string;
   supersetGroup?: string | null;

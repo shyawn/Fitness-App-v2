@@ -93,6 +93,9 @@ export const parseBackup = (text: string): Backup => {
   if (!isObject(parsed) || parsed.app !== BACKUP_APP) {
     throw new Error("This file isn't a backup from this app.");
   }
+  if (parsed.type === "plan") {
+    throw new Error("This is a plan, not a backup. Use Load New Plan instead.");
+  }
   if (typeof parsed.version !== "number" || parsed.version > BACKUP_VERSION) {
     throw new Error("This backup was made by a newer version of the app.");
   }

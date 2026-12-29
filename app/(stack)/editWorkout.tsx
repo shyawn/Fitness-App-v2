@@ -37,7 +37,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import SelectWorkoutDayContent from "@/components/editWorkout/SelectWorkoutDayContent";
 import SelectSupersetContent from "@/components/editWorkout/SelectSupersetContent";
 import { useBottomSheet } from "@/components/common/BottomSheetComp";
-import { getParamValue, isEmptyWorkoutInput, nextSupersetGroup } from "@/utils";
+import { getParamValue, nextSupersetGroup } from "@/utils";
 
 const emptyWorkout: Workout = {
   id: "",
@@ -62,6 +62,7 @@ const editWorkout = () => {
         ? (JSON.parse(params.sets) as WorkoutSetType[])
         : [],
     remarks: getParamValue(params.remarks),
+    target: getParamValue(params.target) || undefined,
     restSeconds: getParamValue(params.restSeconds)
       ? Number(getParamValue(params.restSeconds))
       : undefined,
@@ -159,11 +160,7 @@ const editWorkout = () => {
     if (
       workout.name === "" ||
       workout.day === "" ||
-      workout.sets.length === 0 ||
-      !workout.sets.every(
-        (set) =>
-          !isEmptyWorkoutInput(set.reps) && !isEmptyWorkoutInput(set.weight)
-      )
+      workout.sets.length === 0
     ) {
       setError("Please enter required fields");
     } else {
@@ -264,6 +261,23 @@ const editWorkout = () => {
                       : "None"}
                 </Text>
               </TouchableOpacity>
+            </View>
+
+            <View style={styles.divider} />
+
+            <View className="px-6 mb-4">
+              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+                Target
+              </Text>
+              <TextInput
+                className="w-full p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
+                placeholder="e.g. 3 x 8-12, next 12/10/8 at 20 kg"
+                placeholderTextColor="#999"
+                value={workout.target ?? ""}
+                onChangeText={(text) =>
+                  setWorkout({ ...workout, target: text || undefined })
+                }
+              />
             </View>
 
             <View style={styles.divider} />

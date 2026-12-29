@@ -160,6 +160,11 @@ export default function DraggableList({
                     : 0}{" "}
                   completed
                 </Text>
+                {!!item.target && (
+                  <Text className="text-[#636363] text-[12px] mt-1">
+                    Target: {item.target}
+                  </Text>
+                )}
               </View>
 
               <View className="flex flex-row gap-4">

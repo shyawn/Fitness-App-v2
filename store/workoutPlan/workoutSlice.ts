@@ -23,6 +23,9 @@ const workoutSlice = createSlice({
     setWorkoutOrder: (state, action: PayloadAction<Workout[]>) => {
       return action.payload;
     },
+    replaceWorkouts: (state, action: PayloadAction<Workout[]>) => {
+      return action.payload;
+    },
     editWorkoutSets: (
       state,
       action: PayloadAction<{ workoutId: string; sets: WorkoutSetType[] }>,
@@ -61,6 +64,7 @@ export const {
   deleteWorkout,
   storeEditWorkout,
   setWorkoutOrder,
+  replaceWorkouts,
   editWorkoutSets,
   resetWorkoutSets,
   setSupersetGroup,

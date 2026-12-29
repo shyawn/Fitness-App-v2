@@ -84,6 +84,8 @@ export default function Profile() {
                         router.push("/personalDetails");
                       } else if (item.title.includes("Macronutrients")) {
                         router.push("/editMacros");
+                      } else if (item.title === "Load New Plan") {
+                        router.push("/loadPlan");
                       } else if (item.title === "Workout History") {
                         router.push("/history");
                       } else if (item.title === "Backup & Restore") {
@@ -115,7 +117,9 @@ export default function Profile() {
                                             ? "save-outline"
                                             : item.title === "Workout History"
                                               ? "calendar-outline"
-                                              : "help-circle-outline"
+                                              : item.title === "Load New Plan"
+                                                ? "barbell-outline"
+                                                : "help-circle-outline"
                           }
                           size={20}
                           color="#404040"

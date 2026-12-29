@@ -45,6 +45,7 @@ const SearchWorkout = ({
       ...workout,
       name: exercise.name,
       sets: prefilledSets,
+      target: undefined,
       restSeconds: exercise.restSeconds,
       muscleGroup: exercise.muscleGroup,
       supersetGroup: exercise.supersetGroup,
@@ -96,6 +97,7 @@ const SearchWorkout = ({
             setWorkout({
               ...workout,
               name: text,
+              target: undefined,
               restSeconds: undefined,
               muscleGroup: undefined,
               supersetGroup: null,

@@ -2,6 +2,7 @@ import { isAnyOf, Middleware } from "@reduxjs/toolkit";
 import { format, parseISO } from "date-fns";
 import {
   editWorkoutSets,
+  replaceWorkouts,
   resetWorkoutSets,
   storeEditWorkout,
 } from "../workoutPlan/workoutSlice";
@@ -16,6 +17,7 @@ const sessionDate = ({ reset }: AppState) =>
     "yyyy-MM-dd",
   );
 
+const clearsTicks = isAnyOf(resetWorkoutSets, replaceWorkouts);
 const isSetEdit = isAnyOf(editWorkoutSets, storeEditWorkout);
 
 export const historyMiddleware: Middleware<{}, AppState> =
@@ -24,7 +26,7 @@ export const historyMiddleware: Middleware<{}, AppState> =
   (action) => {
     // Last chance to save ticks before they are cleared. This also picks up
     // sets that were ticked before the app kept history.
-    if (resetWorkoutSets.match(action)) {
+    if (clearsTicks(action)) {
       const state = getState();
       state.workout
         .filter((workout) => workout.sets.some((set) => set.done))
