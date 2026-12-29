@@ -1,3 +1,4 @@
+import { format, parseISO } from "date-fns";
 import { HistoryEntry, HistorySet } from "@/types";
 
 // 8, 7 and 6 reps at 20 kg become one group: { weight: "20", reps: "8/7/6" }.
@@ -27,3 +28,24 @@ export const groupByDate = (entries: HistoryEntry[]): Session[] => {
     (a, b) => b.date.localeCompare(a.date),
   );
 };
+
+// Dates are yyyy-MM-dd, so they compare correctly as text.
+export const filterByRange = (sessions: Session[], from: string, to: string) =>
+  sessions.filter(({ date }) => date >= from && date <= to);
+
+// 2026-12-31 Thu
+// Flat DB Press | 18 kg | 9/8/7
+export const sessionsToText = (sessions: Session[]) =>
+  [...sessions]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(({ date, items }) =>
+      [
+        format(parseISO(date), "yyyy-MM-dd EEE"),
+        ...items.flatMap(({ name, sets }) =>
+          groupSetsByWeight(sets).map(
+            ({ weight, reps }) => `${name.trim()} | ${weight} kg | ${reps}`,
+          ),
+        ),
+      ].join("\n"),
+    )
+    .join("\n\n");

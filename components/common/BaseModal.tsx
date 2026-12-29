@@ -14,7 +14,12 @@ interface ModalProps {
 
 const BaseModal = ({ visible, modalContent, setVisible }: ModalProps) => {
   return (
-    <Modal animationType="fade" transparent={true} visible={visible}>
+    <Modal
+      animationType="fade"
+      transparent={true}
+      visible={visible}
+      onRequestClose={() => setVisible(false)}
+    >
       <View style={styles.centeredView}>
         <View style={[styles.modalView, { width: wp(80) }]}>
           {modalContent}
