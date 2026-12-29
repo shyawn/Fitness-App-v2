@@ -68,6 +68,10 @@ const editWorkout = () => {
       : undefined,
     muscleGroup: getParamValue(params.muscleGroup) || undefined,
     supersetGroup: getParamValue(params.supersetGroup) || null,
+    swap: getParamValue(params.swap)
+      ? JSON.parse(getParamValue(params.swap))
+      : undefined,
+    swapped: getParamValue(params.swapped) === "true",
   };
 
   const [workout, setWorkout] = useState<Workout>(item ? item : emptyWorkout);
@@ -155,6 +159,39 @@ const editWorkout = () => {
     );
   };
 
+  const handleSwapName = (name: string) => {
+    setWorkout((prev) => {
+      const sets = prev.swap?.sets ?? [];
+      return {
+        ...prev,
+        // A new name means a different exercise, so the old target goes.
+        swap:
+          name === "" && sets.length === 0
+            ? undefined
+            : { name, target: undefined, sets },
+      };
+    });
+  };
+
+  // An empty name removes the stand-in. A new one starts with as many blank
+  // sets as the exercise it stands in for.
+  const withFinalSwap = (value: Workout): Workout => {
+    const name = value.swap?.name.trim();
+    if (!value.swap || !name) {
+      return { ...value, swap: undefined, swapped: false };
+    }
+    const sets =
+      value.swap.sets.length > 0
+        ? value.swap.sets
+        : value.sets.map(() => ({
+            id: Math.random().toString(),
+            reps: "",
+            weight: "",
+            done: false,
+          }));
+    return { ...value, swap: { ...value.swap, name, sets } };
+  };
+
   const saveWorkout = () => {
     const isEditing = typeof params.id === "string" && params.id.length > 0;
     if (
@@ -164,10 +201,11 @@ const editWorkout = () => {
     ) {
       setError("Please enter required fields");
     } else {
+      const finalWorkout = withFinalSwap(workout);
       if (isEditing) {
-        dispatch(storeEditWorkout({ ...workout }));
+        dispatch(storeEditWorkout(finalWorkout));
       } else {
-        dispatch(addWorkout({ ...workout, id: Date.now().toString() }));
+        dispatch(addWorkout({ ...finalWorkout, id: Date.now().toString() }));
       }
       justSavedRef.current = true;
       setWorkout(emptyWorkout);
@@ -261,6 +299,21 @@ const editWorkout = () => {
                       : "None"}
                 </Text>
               </TouchableOpacity>
+            </View>
+
+            <View style={styles.divider} />
+
+            <View className="px-6 mb-4">
+              <Text className="mb-2 font-semibold text-[18px] text-gray-500">
+                Swap Exercise
+              </Text>
+              <TextInput
+                className="w-full p-3 rounded-lg border-[1px] border-[#D7D7D7] bg-white"
+                placeholder="Exercise to do instead, e.g. Leg Press"
+                placeholderTextColor="#999"
+                value={workout.swap?.name ?? ""}
+                onChangeText={handleSwapName}
+              />
             </View>
 
             <View style={styles.divider} />

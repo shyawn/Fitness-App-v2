@@ -16,6 +16,16 @@ export type Workout = {
   restSeconds?: number;
   muscleGroup?: string;
   supersetGroup?: string | null;
+  swap?: SwapExercise;
+  swapped?: boolean; // doing the stand-in today; the daily reset clears it
+};
+
+// A stand-in for an exercise. It has its own sets, so swapping back and forth
+// never mixes the two.
+export type SwapExercise = {
+  name: string;
+  target: string | undefined;
+  sets: WorkoutSetType[];
 };
 
 export type HistorySet = Pick<WorkoutSetType, "id" | "reps" | "weight">;

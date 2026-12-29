@@ -17,6 +17,7 @@ export type PlanExercise = {
   superset?: string;
   muscleGroup?: string;
   notes?: string;
+  swap?: PlanExercise;
 };
 
 export type Plan = {
@@ -85,6 +86,14 @@ const parseExercise = (raw: unknown, where: string): PlanExercise => {
     superset,
     muscleGroup: text("muscleGroup"),
     notes: text("notes"),
+    // Uses the same sets and reps as the exercise unless it has its own.
+    swap:
+      raw.swap == null
+        ? undefined
+        : parseExercise(
+            isObject(raw.swap) ? { sets, reps, ...raw.swap } : raw.swap,
+            `${at}, swap`,
+          ),
   };
 };
 
@@ -177,6 +186,14 @@ export const formatTarget = ({
     .filter(Boolean)
     .join(", ");
 
+const blankSets = (id: string, { sets, weight }: PlanExercise) =>
+  Array.from({ length: sets }, (_, idx) => ({
+    id: `${id}-${idx}`,
+    reps: "",
+    weight,
+    done: false,
+  }));
+
 // idPrefix must be new each time, so loading a plan again on the same day
 // can't overwrite sets already in history. Reps start blank: they are for what
 // was actually done, and the target is shown separately.
@@ -193,12 +210,12 @@ export const buildPlanWorkouts = (plan: Plan, idPrefix: string): Workout[] =>
         muscleGroup: exercise.muscleGroup,
         supersetGroup: exercise.superset ?? null,
         remarks: exercise.notes ?? "",
-        sets: Array.from({ length: exercise.sets }, (_, setIdx) => ({
-          id: `${id}-${setIdx}`,
-          reps: "",
-          weight: exercise.weight,
-          done: false,
-        })),
+        sets: blankSets(id, exercise),
+        swap: exercise.swap && {
+          name: exercise.swap.name,
+          target: formatTarget(exercise.swap),
+          sets: blankSets(`${id}-swap`, exercise.swap),
+        },
       };
     }),
   );

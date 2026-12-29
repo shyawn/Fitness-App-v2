@@ -26,7 +26,13 @@ const WorkoutSetComp = ({
     if (setWorkout) {
       setWorkout((prev) => ({ ...prev, sets: newSets }));
     } else {
-      dispatch(editWorkoutSets({ workoutId: workout.id, sets: newSets }));
+      dispatch(
+        editWorkoutSets({
+          workoutId: workout.id,
+          sets: newSets,
+          swapped: workout.swapped,
+        }),
+      );
     }
   };
 

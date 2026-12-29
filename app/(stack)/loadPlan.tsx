@@ -104,6 +104,15 @@ export default function LoadPlan() {
                       <Text className="text-[#636363]" style={{ fontSize: 12 }}>
                         {formatTarget(exercise)}
                       </Text>
+                      {exercise.swap && (
+                        <Text
+                          className="text-[#636363]"
+                          style={{ fontSize: 12 }}
+                        >
+                          Swap: {exercise.swap.name},{" "}
+                          {formatTarget(exercise.swap)}
+                        </Text>
+                      )}
                     </View>
                   ))}
                 </View>

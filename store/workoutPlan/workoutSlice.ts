@@ -28,17 +28,32 @@ const workoutSlice = createSlice({
     },
     editWorkoutSets: (
       state,
-      action: PayloadAction<{ workoutId: string; sets: WorkoutSetType[] }>,
+      action: PayloadAction<{
+        workoutId: string;
+        sets: WorkoutSetType[];
+        swapped?: boolean; // the sets belong to the stand-in
+      }>,
     ) => {
-      const { workoutId, sets } = action.payload;
+      const { workoutId, sets, swapped } = action.payload;
       const index = state.findIndex((workout) => workout.id === workoutId);
       if (index !== -1) {
-        state[index].sets = sets;
+        const { swap } = state[index];
+        if (!swapped) state[index].sets = sets;
+        else if (swap) swap.sets = sets;
       }
     },
+    setSwapped: (
+      state,
+      action: PayloadAction<{ workoutId: string; swapped: boolean }>,
+    ) => {
+      const { workoutId, swapped } = action.payload;
+      const workout = state.find((item) => item.id === workoutId);
+      if (workout?.swap) workout.swapped = swapped;
+    },
     resetWorkoutSets: (state) => {
-      state.map((workout) => {
-        workout.sets.forEach((set) => {
+      state.forEach((workout) => {
+        workout.swapped = false;
+        [...workout.sets, ...(workout.swap?.sets ?? [])].forEach((set) => {
           set.done = false;
         });
       });
@@ -66,6 +81,7 @@ export const {
   setWorkoutOrder,
   replaceWorkouts,
   editWorkoutSets,
+  setSwapped,
   resetWorkoutSets,
   setSupersetGroup,
 } = workoutSlice.actions;

@@ -20,7 +20,8 @@ A plan is a JSON file. Load it in the app from Profile → Load New Plan, by pic
           "nextReps": "8/7/6",
           "restSeconds": 180,
           "muscleGroup": "Legs",
-          "notes": "Stop with 2 good reps left."
+          "notes": "Stop with 2 good reps left.",
+          "swap": { "name": "Leg Press", "weight": null }
         },
         {
           "name": "Cable Crunch",
@@ -50,3 +51,4 @@ A plan is a JSON file. Load it in the app from Profile → Load New Plan, by pic
 | `superset` | No | Letter `"A"` to `"F"`. Exercises on the same day with the same letter go together, so at least 2 need it. Give them the same `restSeconds` |
 | `muscleGroup` | No | Text |
 | `notes` | No | Text, shown under Remarks |
+| `swap` | No | One stand-in exercise, for a day when the machine is taken or something hurts. Needs a `name`. Can also have its own `sets`, `reps`, `weight`, `nextReps` and `goal`; `sets` and `reps` are copied from the exercise if left out |

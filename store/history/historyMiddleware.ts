@@ -7,6 +7,7 @@ import {
   storeEditWorkout,
 } from "../workoutPlan/workoutSlice";
 import { recordWorkout } from "./historySlice";
+import { splitSwap } from "@/utils/swap";
 import type { AppState } from "../store";
 
 // Ticks belong to the day of the last reset, not to the clock. This keeps a
@@ -29,6 +30,7 @@ export const historyMiddleware: Middleware<{}, AppState> =
     if (clearsTicks(action)) {
       const state = getState();
       state.workout
+        .flatMap(splitSwap)
         .filter((workout) => workout.sets.some((set) => set.done))
         .forEach((workout) =>
           dispatch(recordWorkout({ date: sessionDate(state), workout })),
@@ -44,7 +46,10 @@ export const historyMiddleware: Middleware<{}, AppState> =
       const state = getState();
       const workout = state.workout.find((item) => item.id === id);
       if (workout) {
-        dispatch(recordWorkout({ date: sessionDate(state), workout }));
+        const date = sessionDate(state);
+        splitSwap(workout).forEach((item) =>
+          dispatch(recordWorkout({ date, workout: item })),
+        );
       }
     }
 

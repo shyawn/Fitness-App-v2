@@ -23,12 +23,14 @@ import { AppDispatch, RootState } from "../store/store";
 import {
   deleteWorkout,
   editWorkoutSets,
+  setSwapped,
 } from "@/store/workoutPlan/workoutSlice";
 import { startTimer } from "@/store/restTimer/restTimerSlice";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useMemo, useState } from "react";
 import WorkoutSetComp from "./editWorkout/WorkoutSetComp";
+import { activeWorkout } from "@/utils/swap";
 
 const supersetColors: Record<string, string> = {
   A: "#f43f5e",
@@ -70,25 +72,27 @@ export default function DraggableList({
   function renderItem(info: DragListRenderItemInfo<Workout>) {
     const { item, onDragStart, onDragEnd, isActive: isDragging } = info;
     const isOpen = expandedId === item.id;
+    const active = activeWorkout(item);
 
     const handleUpdateRedux = (action: any) => {
       const updatedWorkout =
         typeof action === "function"
-          ? action(item) // if function, pass the current item as 'prev'
+          ? action(active) // if function, pass the current item as 'prev'
           : action; // if object, use it directly
 
       dispatch(
         editWorkoutSets({
           workoutId: item.id,
           sets: updatedWorkout.sets,
+          swapped: active.swapped,
         })
       );
     };
 
     const workoutComplete =
-      Array.isArray(item?.sets) &&
-      item.sets.length > 0 &&
-      item.sets.every((set) => set.done === true);
+      Array.isArray(active?.sets) &&
+      active.sets.length > 0 &&
+      active.sets.every((set) => set.done === true);
 
     const supersetColor = item.supersetGroup
       ? getSupersetColor(item.supersetGroup)
@@ -138,7 +142,7 @@ export default function DraggableList({
                     className="font-semibold text-[16px] capitalize shrink"
                     numberOfLines={1}
                   >
-                    {item.name}
+                    {active.name}
                   </Text>
                   {item.supersetGroup && (
                     <View
@@ -154,16 +158,37 @@ export default function DraggableList({
                   )}
                 </Animated.View>
                 <Text className="text-[#636363]">
-                  {Array.isArray(item?.sets) ? item.sets.length : 0} sets &bull;{" "}
-                  {Array.isArray(item?.sets)
-                    ? item.sets.filter((set) => set.done).length
+                  {Array.isArray(active?.sets) ? active.sets.length : 0} sets &bull;{" "}
+                  {Array.isArray(active?.sets)
+                    ? active.sets.filter((set) => set.done).length
                     : 0}{" "}
                   completed
                 </Text>
-                {!!item.target && (
+                {!!active.target && (
                   <Text className="text-[#636363] text-[12px] mt-1">
-                    Target: {item.target}
+                    Target: {active.target}
                   </Text>
+                )}
+                {item.swap && (
+                  <TouchableOpacity
+                    className="flex-row items-center gap-1 mt-1 py-1 self-start"
+                    hitSlop={6}
+                    onPress={() =>
+                      dispatch(
+                        setSwapped({
+                          workoutId: item.id,
+                          swapped: !item.swapped,
+                        })
+                      )
+                    }
+                  >
+                    <Ionicons name="swap-horizontal" size={14} color="#e11d48" />
+                    <Text className="text-rose-600 text-[12px] font-semibold shrink">
+                      {item.swapped
+                        ? `Back to ${item.name}`
+                        : `Swap to ${item.swap.name}`}
+                    </Text>
+                  </TouchableOpacity>
                 )}
               </View>
 
@@ -175,7 +200,7 @@ export default function DraggableList({
                     dispatch(
                       startTimer({
                         workoutId: item.id,
-                        label: item.name,
+                        label: active.name,
                         totalSeconds: item.restSeconds || 60,
                       })
                     )
@@ -194,6 +219,8 @@ export default function DraggableList({
                         ...item,
                         sets: JSON.stringify(item.sets),
                         priority: item.priority ? "true" : "",
+                        swap: item.swap ? JSON.stringify(item.swap) : "",
+                        swapped: item.swapped ? "true" : "",
                       },
                     })
                   }
@@ -217,7 +244,7 @@ export default function DraggableList({
           {isOpen && (
             <View className="px-3 pb-3">
               <WorkoutSetComp
-                workout={item}
+                workout={active}
                 nested={true}
                 setWorkout={handleUpdateRedux}
               />

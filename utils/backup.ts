@@ -58,7 +58,12 @@ const isWorkout = (value: unknown) =>
   typeof value.name === "string" &&
   typeof value.day === "string" &&
   Array.isArray(value.sets) &&
-  value.sets.every(isSet);
+  value.sets.every(isSet) &&
+  (value.swap === undefined ||
+    (isObject(value.swap) &&
+      typeof value.swap.name === "string" &&
+      Array.isArray(value.swap.sets) &&
+      value.swap.sets.every(isSet)));
 
 const isHistory = (value: unknown) =>
   isObject(value) &&
