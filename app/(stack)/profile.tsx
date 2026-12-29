@@ -86,6 +86,8 @@ export default function Profile() {
                         router.push("/editMacros");
                       } else if (item.title === "Workout History") {
                         router.push("/history");
+                      } else if (item.title === "Backup & Restore") {
+                        router.push("/backup");
                       } else {
                         router.back();
                       }
@@ -109,9 +111,11 @@ export default function Profile() {
                                         ? "notifications"
                                         : item.title === "Preferences"
                                           ? "settings-outline"
-                                          : item.title === "Workout History"
-                                            ? "calendar-outline"
-                                            : "help-circle-outline"
+                                          : item.title === "Backup & Restore"
+                                            ? "save-outline"
+                                            : item.title === "Workout History"
+                                              ? "calendar-outline"
+                                              : "help-circle-outline"
                           }
                           size={20}
                           color="#404040"

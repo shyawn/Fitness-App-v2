@@ -1,11 +1,15 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { restoreBackup } from "@/store/restore";
 import { setLastResetDate } from "@/store/reset/resetSlice";
 import { persistor, store } from "@/store/store";
 import {
   addWorkout,
+  deleteWorkout,
   editWorkoutSets,
   resetWorkoutSets,
 } from "@/store/workoutPlan/workoutSlice";
 import { WorkoutSetType } from "@/types";
+import { createBackup, parseBackup } from "@/utils/backup";
 import { groupByDate, groupSetsByWeight } from "@/utils/history";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
@@ -73,6 +77,47 @@ test("the daily reset clears ticks but keeps history, and a new day adds to it",
     "2026-12-29",
   ]);
   expect(history()[0].sets).toHaveLength(3);
+});
+
+test("sets ticked before history existed are saved by the next reset", () => {
+  const { history: _none, ...data } = parseBackup(
+    createBackup(store.getState()),
+  ).data;
+  store.dispatch(restoreBackup({ ...data, history: { entries: [] } }));
+  expect(history()).toEqual([]);
+
+  store.dispatch(resetWorkoutSets());
+  expect(history()).toHaveLength(1);
+  expect(history()[0].date).toBe("2027-01-05");
+});
+
+test("history has its own storage key, survives deletes, and restores", async () => {
+  const saved = history();
+  const text = createBackup(store.getState());
+  store.dispatch(deleteWorkout(squat));
+  expect(history()).toEqual(saved);
+
+  store.dispatch(
+    restoreBackup({ ...parseBackup(text).data, history: { entries: [] } }),
+  );
+  store.dispatch(restoreBackup(parseBackup(text).data));
+  expect(history()).toEqual(saved);
+
+  await persistor.flush();
+  const stored = JSON.parse((await AsyncStorage.getItem("persist:history"))!);
+  expect(JSON.parse(stored.entries)).toEqual(saved);
+  const root = JSON.parse((await AsyncStorage.getItem("persist:root"))!);
+  expect(root.history).toBeUndefined();
+});
+
+test("an old backup without history leaves current history alone", () => {
+  const saved = history();
+  expect(saved.length).toBeGreaterThan(0);
+  const old = JSON.parse(createBackup(store.getState()));
+  old.version = 1;
+  delete old.data.history;
+  store.dispatch(restoreBackup(parseBackup(JSON.stringify(old)).data));
+  expect(history()).toEqual(saved);
 });
 
 test("sets are grouped by weight in order", () => {

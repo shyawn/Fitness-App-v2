@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { HistoryEntry, Workout } from "@/types";
+import { restoreBackup } from "../restore";
 
 export interface HistoryState {
   entries: HistoryEntry[];
@@ -34,6 +35,14 @@ const historySlice = createSlice({
       if (index === -1) state.entries.push(entry);
       else state.entries[index] = entry;
     },
+  },
+  extraReducers: (builder) => {
+    // Backups made before history existed leave the current history alone.
+    builder.addCase(restoreBackup, (state, action) => {
+      if (action.payload.history) {
+        state.entries = action.payload.history.entries;
+      }
+    });
   },
 });
 

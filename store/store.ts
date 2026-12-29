@@ -1,10 +1,14 @@
-import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import {
+  configureStore,
+  combineReducers,
+  UnknownAction,
+} from "@reduxjs/toolkit";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   PERSIST,
   persistReducer,
   persistStore,
-  // FLUSH,
+  FLUSH,
   // PAUSE,
   // PURGE,
   // REGISTER,
@@ -19,8 +23,9 @@ import resetReducer from "./reset/resetSlice";
 import restTimerReducer from "./restTimer/restTimerSlice";
 import historyReducer from "./history/historySlice";
 import { historyMiddleware } from "./history/historyMiddleware";
+import { restoreBackup } from "./restore";
 
-const rootReducer = combineReducers({
+const appReducer = combineReducers({
   workout: workoutReducer,
   schedule: scheduleReducer,
   macros: macrosReducer,
@@ -36,7 +41,19 @@ const rootReducer = combineReducers({
   ),
 });
 
-export type AppState = ReturnType<typeof rootReducer>;
+export type AppState = ReturnType<typeof appReducer>;
+
+const rootReducer = (
+  state: AppState | undefined,
+  action: UnknownAction,
+): AppState => {
+  const nextState = appReducer(state, action);
+  if (!restoreBackup.match(action)) return nextState;
+
+  // historySlice restores its own part.
+  const { history, ...rest } = action.payload;
+  return { ...nextState, ...rest };
+};
 
 const persistConfig = {
   key: "root",
@@ -54,8 +71,8 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
-        ignoredActions: [PERSIST],
-        // ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+        ignoredActions: [FLUSH, PERSIST],
+        // ignoredActions: [REHYDRATE, PAUSE, PURGE, REGISTER],
         // ignoredPaths: ["register"],
       },
     }).concat(historyMiddleware),
