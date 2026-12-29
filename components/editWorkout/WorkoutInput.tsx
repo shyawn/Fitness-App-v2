@@ -51,7 +51,7 @@ const WorkoutInput = ({
         onChangeText={(text) => handleChangeText(text, isWholeNumber)}
       />
 
-      {rightLabel && value && (
+      {!!rightLabel && !!value && (
         <Text className="absolute bottom-[11px] right-0 font-semibold text-[#999]">
           {rightLabel}
         </Text>
