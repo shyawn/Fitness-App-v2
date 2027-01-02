@@ -101,17 +101,21 @@ const ExerciseCard = ({
       {
         icon: "pencil",
         title: "Edit exercise",
-        onPress: () =>
+        onPress: () => {
+          // A number still being typed is only saved as the menu opens.
+          const saved =
+            store.getState().workout.find(({ id }) => id === item.id) ?? item;
           router.push({
             pathname: "/editWorkout",
             params: {
-              ...item,
-              sets: JSON.stringify(item.sets),
-              priority: item.priority ? "true" : "",
-              swap: item.swap ? JSON.stringify(item.swap) : "",
-              swapped: item.swapped ? "true" : "",
+              ...saved,
+              sets: JSON.stringify(saved.sets),
+              priority: saved.priority ? "true" : "",
+              swap: saved.swap ? JSON.stringify(saved.swap) : "",
+              swapped: saved.swapped ? "true" : "",
             },
-          }),
+          });
+        },
       },
       {
         icon: "trash-outline",

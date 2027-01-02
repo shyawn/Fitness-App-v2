@@ -5,7 +5,7 @@ import React, {
   useState,
   useCallback,
 } from "react";
-import { StyleSheet } from "react-native";
+import { Keyboard, StyleSheet } from "react-native";
 import { useColors } from "@/constants/theme";
 import BottomSheet, {
   BottomSheetBackdrop,
@@ -31,6 +31,7 @@ export const BottomSheetProvider: React.FC<{ children: React.ReactNode }> = ({
   const [contentPanning, setContentPanning] = useState(true);
 
   const expandSheet = useCallback((newContent: React.ReactNode) => {
+    Keyboard.dismiss();
     setContent(newContent);
     bottomSheetRef.current?.expand();
   }, []);
