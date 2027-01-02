@@ -5,7 +5,7 @@ import { HistorySet, WorkoutSetType } from "@/types";
 import { isEmptyWorkoutInput } from "@/utils";
 import Ionicons from "@react-native-vector-icons/ionicons";
 import React, { useState } from "react";
-import { Keyboard, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Keyboard, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/common/AppText";
 
 interface IndivSetCompProps {
@@ -76,6 +76,10 @@ const IndivSetComp = ({
       ]}
       accessibilityLabel={`Set ${index} ${label}`}
       placeholder="0"
+      // Single-line boxes scroll sideways on Android, which puts the cursor at
+      // the right edge of an empty, centred one. Done still closes the keyboard.
+      multiline={Platform.OS === "android"}
+      submitBehavior="blurAndSubmit"
       value={value}
       keyboardType="decimal-pad"
       selectTextOnFocus
@@ -156,7 +160,12 @@ export const setColumns = StyleSheet.create({
   },
   index: { width: 24, textAlign: "center" },
   previous: { width: 72, textAlign: "center" },
-  input: { flex: 1, minWidth: 0, textAlign: "center" },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    textAlign: "center",
+    textAlignVertical: "center",
+  },
   button: {
     width: 36,
     height: 36,

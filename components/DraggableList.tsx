@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from "react";
+import { View } from "react-native";
 import DragList, { DragListRenderItemInfo } from "react-native-draglist";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store/store";
+import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 import { deleteWorkout } from "@/store/workoutPlan/workoutSlice";
 import { Workout } from "@/types";
 import { inSameSuperset } from "@/utils/superset";
@@ -26,6 +28,8 @@ export default function DraggableList({
   const workoutList = useSelector((state: RootState) => state.workout);
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Workout | null>(null);
+  const { listRef, keyboardHeight, onFocus, onScroll } =
+    useKeyboardScroll<string>();
 
   const workouts = workoutList.filter((item) => item.day.includes(selectedDay));
 
@@ -80,18 +84,24 @@ export default function DraggableList({
 
   return (
     <>
-      <DragList
-        // Without a set height the list grows past the screen and can't scroll.
-        containerStyle={{ flex: 1 }}
-        data={ids}
-        keyExtractor={(id) => id}
-        onReordered={reorderWorkout}
-        renderItem={renderItem}
-        showsVerticalScrollIndicator={false}
-        // One tap on a tick works while the keyboard is open.
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE }}
-      />
+      <View style={{ flex: 1 }} onFocus={onFocus}>
+        <DragList
+          ref={listRef}
+          onScroll={onScroll}
+          // Without a set height the list grows past the screen and can't scroll.
+          containerStyle={{ flex: 1 }}
+          data={ids}
+          keyExtractor={(id) => id}
+          onReordered={reorderWorkout}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+          // One tap on a tick works while the keyboard is open.
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            paddingBottom: TAB_BAR_SPACE + keyboardHeight,
+          }}
+        />
+      </View>
       <ConfirmModal
         visible={toDelete !== null}
         title="Delete exercise?"
