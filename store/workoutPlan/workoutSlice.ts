@@ -55,6 +55,9 @@ const workoutSlice = createSlice({
         workout.swapped = false;
         [...workout.sets, ...(workout.swap?.sets ?? [])].forEach((set) => {
           set.done = false;
+          // Blank, so reps are always what was done today. The workout screen
+          // shows last time's numbers from history.
+          set.reps = "";
         });
       });
     },
