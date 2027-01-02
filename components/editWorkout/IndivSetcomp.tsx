@@ -1,181 +1,200 @@
 import { themed, useColors } from "@/constants/theme";
 import { REGEX } from "@/constants/regex";
 import { Typography } from "@/constants/typography";
-import { Workout, WorkoutSetType } from "@/types";
+import { HistorySet, WorkoutSetType } from "@/types";
 import { isEmptyWorkoutInput } from "@/utils";
 import Ionicons from "@react-native-vector-icons/ionicons";
-import React, { Dispatch, SetStateAction, useState } from "react";
-import { View, TouchableOpacity } from "react-native";
+import React, { useState } from "react";
+import { Keyboard, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@/components/common/AppText";
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from "react-native-responsive-screen";
 
 interface IndivSetCompProps {
   index: number;
   set: WorkoutSetType;
-  setWorkout: Dispatch<SetStateAction<Workout>>;
-  onDelete: (id: string) => void;
+  previous?: HistorySet | null; // null: nothing logged. undefined: no column
+  onChange: (changes: Partial<WorkoutSetType>) => void;
+  onTicked: () => void;
+  onDelete?: () => void;
 }
+
+// Typing stays in the box until it ends, so the store isn't saved on every
+// key. Follows the saved value when that changes, such as on the daily reset.
+const useDraft = (saved: string) => {
+  const [text, setText] = useState(saved);
+  const [lastSaved, setLastSaved] = useState(saved);
+  if (saved !== lastSaved) {
+    setLastSaved(saved);
+    setText(saved);
+  }
+  return [text, setText] as const;
+};
 
 const IndivSetComp = ({
   index,
   set,
-  setWorkout,
+  previous,
+  onChange,
+  onTicked,
   onDelete,
 }: IndivSetCompProps) => {
   const colors = useColors();
   const styles = useStyles();
-  // Kept local so typing doesn't propagate to the parent (and Redux) on
-  // every keystroke — when this row lives inside DraggableList's DragList,
-  // any Redux update gives the list a new `data` reference, which makes
-  // react-native-draglist bump its internal row keys and remount the row,
-  // dropping keyboard focus mid-edit. Committing on blur avoids that.
-  const [repsText, setRepsText] = useState(set.reps);
-  const [weightText, setWeightText] = useState(set.weight);
+  const [reps, setReps] = useDraft(set.reps);
+  const [weight, setWeight] = useDraft(set.weight);
   // Set when a tick is refused, to show which box still needs a number.
   const [showMissing, setShowMissing] = useState(false);
 
-  const commit = (field: "reps" | "weight", text: string) => {
-    setWorkout((prev) => ({
-      ...prev,
-      sets: prev.sets.map((item) =>
-        item.id === set.id ? { ...item, [field]: text } : item,
-      ),
-    }));
-  };
+  const isIncomplete = isEmptyWorkoutInput(reps) || isEmptyWorkoutInput(weight);
 
-  const handleChange = (field: "reps" | "weight", text: string) => {
-    const regex = field === "reps" ? REGEX.WHOLE_NUMBER : REGEX.WEIGHT;
-    if (text === "" || regex.test(text)) {
-      if (field === "reps") setRepsText(text);
-      else setWeightText(text);
-    }
-  };
+  // A ticked set that loses a number is no longer done.
+  const save = () =>
+    onChange({ reps, weight, ...(isIncomplete && { done: false }) });
 
   const handleDone = () => {
-    if (isEmptyWorkoutInput(repsText) || isEmptyWorkoutInput(weightText)) {
-      // Nothing is saved here: an update would redraw the row and lose this.
+    if (isIncomplete && !set.done) {
       setShowMissing(true);
       return;
     }
     setShowMissing(false);
-
-    // One update for all three fields: separate updates would each start from
-    // the same old sets, so the last one would undo the others.
-    setWorkout((prev) => ({
-      ...prev,
-      sets: prev.sets.map((item) =>
-        item.id === set.id
-          ? { ...item, reps: repsText, weight: weightText, done: !item.done }
-          : item,
-      ),
-    }));
+    Keyboard.dismiss();
+    onChange({ reps, weight, done: !set.done });
+    if (!set.done) onTicked();
   };
+
+  const input = (
+    field: "reps" | "weight",
+    label: string,
+    value: string,
+    setValue: (text: string) => void,
+    allowed: RegExp,
+  ) => (
+    <TextInput
+      style={[
+        setColumns.input,
+        styles.input,
+        showMissing && isEmptyWorkoutInput(value) && styles.missing,
+      ]}
+      accessibilityLabel={`Set ${index} ${label}`}
+      placeholder="0"
+      // Single-line boxes scroll sideways on Android, which puts the cursor at
+      // the right edge of an empty, centred one. Done still closes the keyboard.
+      multiline={Platform.OS === "android"}
+      submitBehavior="blurAndSubmit"
+      value={value}
+      keyboardType="decimal-pad"
+      selectTextOnFocus
+      onChangeText={(text) => {
+        if (text !== "" && !allowed.test(text)) return;
+        setValue(text);
+        // The edit page's Save can be tapped while still typing.
+        if (onDelete) onChange({ [field]: text });
+      }}
+      onEndEditing={save}
+    />
+  );
 
   return (
     <View
       style={[
-        styles.container,
-        index !== 1 && { marginTop: 6 },
+        setColumns.row,
+        styles.row,
         set.done && { backgroundColor: colors.accentSoft },
       ]}
     >
-      <Text style={[Typography.body, styles.index]}>{index}</Text>
+      <Text style={[Typography.body, setColumns.index, styles.index]}>
+        {index}
+      </Text>
 
-      <View className="flex-1 flex-row gap-3 mx-3">
-        <View className="flex-1">
-          <Text style={[Typography.smallBody, styles.subheader]}>Reps</Text>
-          <TextInput
-            style={[
-              styles.inputContainer,
-              showMissing && isEmptyWorkoutInput(repsText) && styles.missing,
-            ]}
-            placeholder="0"
-            value={repsText}
-            keyboardType="decimal-pad"
-            onChangeText={(text) => handleChange("reps", text)}
-            onEndEditing={() => commit("reps", repsText)}
-          />
-        </View>
-
-        <View className="flex-1">
-          <Text style={[Typography.smallBody, styles.subheader]}>
-            Weight (kg)
-          </Text>
-          <TextInput
-            style={[
-              styles.inputContainer,
-              showMissing && isEmptyWorkoutInput(weightText) && styles.missing,
-            ]}
-            placeholder="0"
-            value={weightText}
-            keyboardType="decimal-pad"
-            onChangeText={(text) => handleChange("weight", text)}
-            onEndEditing={() => commit("weight", weightText)}
-          />
-        </View>
-      </View>
-
-      <View className="flex flex-row gap-2">
-        <TouchableOpacity
-          style={{
-            height: hp(4),
-            width: hp(4),
-            backgroundColor: set.done ? colors.accent : colors.line,
-          }}
-          accessibilityLabel={`Set ${index} done`}
-          className="rounded-lg items-center justify-center"
-          onPress={handleDone}
+      {previous !== undefined && (
+        <Text
+          style={[setColumns.previous, styles.previous]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
         >
-          <Ionicons
-            name="checkmark"
-            color={set.done ? colors.onAccent : colors.muted}
-            size={18}
-          />
-        </TouchableOpacity>
+          {previous ? `${Number(previous.weight)} × ${previous.reps}` : "–"}
+        </Text>
+      )}
 
+      {input("reps", "reps", reps, setReps, REGEX.WHOLE_NUMBER)}
+      {input("weight", "weight in kg", weight, setWeight, REGEX.WEIGHT)}
+
+      <TouchableOpacity
+        style={[
+          setColumns.button,
+          { backgroundColor: set.done ? colors.accent : colors.line },
+        ]}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: set.done }}
+        accessibilityLabel={`Set ${index} done`}
+        hitSlop={4}
+        onPress={handleDone}
+      >
+        <Ionicons
+          name="checkmark"
+          color={set.done ? colors.onAccent : colors.muted}
+          size={20}
+        />
+      </TouchableOpacity>
+
+      {onDelete && (
         <TouchableOpacity
-          style={{ height: hp(4), width: hp(4) }}
+          style={setColumns.button}
           accessibilityLabel={`Delete set ${index}`}
-          className="rounded-lg items-center justify-center"
-          onPress={() => onDelete(set.id)}
+          onPress={onDelete}
         >
           <Ionicons name="trash-outline" size={18} color={colors.danger} />
         </TouchableOpacity>
-      </View>
+      )}
     </View>
   );
 };
 
-const useStyles = themed((c) => ({
-  container: {
+// Shared with the headings above the rows, so the columns line up.
+export const setColumns = StyleSheet.create({
+  row: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: c.raised,
-    borderWidth: 0.5,
-    borderColor: c.line,
+    gap: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+  },
+  index: { width: 24, textAlign: "center" },
+  previous: { width: 72, textAlign: "center" },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    textAlign: "center",
+    textAlignVertical: "center",
+  },
+  button: {
+    width: 36,
+    height: 36,
     borderRadius: 8,
-    padding: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
+
+const useStyles = themed((c) => ({
+  row: {
+    backgroundColor: c.raised,
+    borderRadius: 10,
+    marginTop: 6,
   },
   index: {
     fontWeight: 500,
-    width: wp(4),
   },
-  subheader: {
-    fontWeight: 500,
+  previous: {
+    fontSize: 13,
     color: c.muted,
-    marginBottom: 4,
   },
-  inputContainer: {
-    minWidth: 0,
-    textAlign: "center",
+  input: {
+    height: 36,
+    paddingVertical: 0,
+    paddingHorizontal: 2,
     borderWidth: 1,
     borderColor: c.line,
     backgroundColor: c.card,
-    paddingVertical: 6,
     borderRadius: 8,
   },
   missing: {

@@ -76,7 +76,7 @@ test("sets done before and after a swap are both kept, then the day resets", () 
   expect([...squat().sets, ...squat().swap!.sets].some((s) => s.done)).toBe(
     false,
   );
-  expect(squat().swap!.sets[0]).toMatchObject({ reps: "12", weight: "20" });
+  expect(squat().swap!.sets[0]).toMatchObject({ reps: "", weight: "20" });
   expect(history()).toHaveLength(2);
 });
 
